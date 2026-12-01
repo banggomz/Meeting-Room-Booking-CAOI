@@ -7,8 +7,6 @@ import { Header } from './components/Header';
 import { WeeklyCalendarView } from './components/WeeklyCalendarView';
 import {
   ADMIN_NOTIFICATION_EMAILS,
-  buildBookingApprovalMailto,
-  DAY_DATES,
   DAYS,
   DEFAULT_BOOKINGS,
   formatHour,
@@ -17,6 +15,12 @@ import {
   STITCH_IMAGES,
   TODAY_DAY_INDEX,
 } from './data/rooms';
+import {
+  buildBookingEmailDraft,
+  isPushEmailConfigured,
+  sendBookingEmailNotification,
+  type BookingEmailEvent,
+} from './services/emailNotification';
 import type { Booking, ViewMode } from './types';
 
 const BOOKINGS_STORAGE_KEY = 'ceva_bookings_v2';
@@ -168,25 +172,59 @@ export default function App() {
     setIsBookingModalOpen(true);
   };
 
+  const triggerEmailNotification = (
+    event: BookingEmailEvent,
+    booking: Booking,
+    summaryText: string
+  ) => {
+    const draft = buildBookingEmailDraft(event, booking, currentAdmin);
+    const pushConfigured = isPushEmailConfigured();
+    const recipientSummary =
+      event === 'created'
+        ? `${ADMIN_NOTIFICATION_EMAILS.join(', ')} (CC: ${booking.email})`
+        : `${booking.email} (CC: Admins)`;
+
+    showToast(
+      pushConfigured
+        ? `${summaryText} Sending push email to ${recipientSummary}...`
+        : `${summaryText} Email draft opened for ${recipientSummary}.`,
+      draft.mailtoUrl
+    );
+
+    void sendBookingEmailNotification(event, booking, currentAdmin).then((res) => {
+      if (res.mode === 'push' && res.ok) {
+        showToast(`${summaryText} Push email sent automatically to ${recipientSummary}.`, null);
+      } else if (pushConfigured && !res.ok) {
+        showToast(
+          `${summaryText} Automatic push failed; email draft opened for ${recipientSummary}.`,
+          res.mailtoUrl
+        );
+      }
+    });
+  };
+
   const handleApproveBooking = (id: string) => {
     if (!currentAdmin) return;
     const target = bookings.find((b) => b.id === id);
-    setBookings((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, status: 'approved' } : b))
+    if (!target) return;
+    const updatedBooking: Booking = { ...target, status: 'approved' };
+    setBookings((prev) => prev.map((b) => (b.id === id ? updatedBooking : b)));
+    const room = getRoomById(updatedBooking.roomId);
+    triggerEmailNotification(
+      'approved',
+      updatedBooking,
+      `Booking "${updatedBooking.title}" for ${room.name} approved by ${currentAdmin}.`
     );
-    if (target) {
-      const room = getRoomById(target.roomId);
-      showToast(`Booking "${target.title}" for ${room.name} approved by ${currentAdmin}.`);
-    }
   };
 
   const handleSaveBooking = (data: Omit<Booking, 'id'>, editingId?: string) => {
     const room = getRoomById(data.roomId);
     if (editingId) {
-      setBookings((prev) =>
-        prev.map((b) => (b.id === editingId ? { ...data, id: editingId } : b))
-      );
-      showToast(
+      const updatedBooking: Booking = { ...data, id: editingId };
+      setBookings((prev) => prev.map((b) => (b.id === editingId ? updatedBooking : b)));
+      triggerEmailNotification(
+        'modified',
+        updatedBooking,
         `Updated booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
           data.endHour
         )} WIB).`
@@ -197,20 +235,12 @@ export default function App() {
         id: `b_${Date.now()}`,
       };
       setBookings((prev) => [...prev, newBooking]);
-      const mailto = buildBookingApprovalMailto({
-        roomName: room.name,
-        dayLabel: `${DAYS[data.dayIndex]}, ${DAY_DATES[data.dayIndex]}`,
-        startHour: data.startHour,
-        endHour: data.endHour,
-        title: data.title,
-        requestor: data.requestor,
-        email: data.email,
-      });
-      showToast(
+      triggerEmailNotification(
+        'created',
+        newBooking,
         `Booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
           data.endHour
-        )} WIB) submitted! Notification email prepared for ${ADMIN_NOTIFICATION_EMAILS.join(', ')} (CC: ${data.email}) to approve or modify.`,
-        mailto
+        )} WIB) submitted!`
       );
     }
   };
@@ -221,7 +251,11 @@ export default function App() {
     setBookings((prev) => prev.filter((b) => b.id !== id));
     if (target) {
       const room = getRoomById(target.roomId);
-      showToast(`Booking "${target.title}" for ${room.name} was deleted by Admin.`);
+      triggerEmailNotification(
+        'deleted',
+        target,
+        `Booking "${target.title}" for ${room.name} was cancelled by Admin.`
+      );
     }
   };
 

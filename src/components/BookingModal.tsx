@@ -302,17 +302,22 @@ export function BookingModal({
             </label>
           )}
 
-          {!isEditing && (
-            <div className="px-3.5 py-2.5 rounded bg-light-brown-soft/70 border border-light-brown/50 text-body-sm text-on-light-brown flex items-start gap-2">
-              <span className="material-symbols-outlined text-[18px] text-ceva-blue shrink-0 mt-0.5" aria-hidden="true">
-                mail
-              </span>
+          <div className="px-3.5 py-2.5 rounded bg-light-brown-soft/70 border border-light-brown/50 text-body-sm text-on-light-brown flex items-start gap-2">
+            <span className="material-symbols-outlined text-[18px] text-ceva-blue shrink-0 mt-0.5" aria-hidden="true">
+              mail
+            </span>
+            {isEditing ? (
               <span>
-                Submission notifies{' '}
+                Saving changes automatically emails{' '}
+                <span className="font-medium">{email || 'the requestor'}</span> (CC: Admins) with the updated schedule.
+              </span>
+            ) : (
+              <span>
+                Submission automatically emails{' '}
                 <span className="font-medium">{ADMIN_NOTIFICATION_EMAILS.join(', ')}</span> (CC: Requestor email) for approval or modification.
               </span>
-            </div>
-          )}
+            )}
+          </div>
 
           <footer className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
             <div>
