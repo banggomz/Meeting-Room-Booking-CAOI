@@ -60,13 +60,13 @@ export function DashboardView({
               MEETING ROOM BOOKING CAOI
             </h1>
             <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-light-brown-soft text-on-light-brown font-label text-label-sm">
-              CEVA Air Ocean Indonesia - Head Office Blugreen • 08:00 AM – 05:00 PM WIB
+              CEVA Air Ocean Indonesia - Head Office Blugreen • Mon–Fri, 08:00 AM – 05:00 PM WIB
             </span>
             <h2 className="font-headline text-headline-md text-light-on-primary">
               Meeting Room Schedule Dashboard
             </h2>
             <p className="font-body text-body-md text-light-on-primary-container">
-              Monitor today&apos;s availability across 9 meeting rooms and view the 1-week schedule summary (Monday–Sunday, Jakarta Time).
+              Monitor today&apos;s availability across 9 meeting rooms and view the 1-week schedule summary (Monday–Friday, Jakarta Time).
             </p>
           </div>
 
@@ -144,7 +144,7 @@ export function DashboardView({
           </header>
           <div>
             <p className="font-headline text-headline-lg text-ceva-navy tabular-nums">{bookings.length}</p>
-            <p className="font-body text-body-sm text-light-on-surface-variant">Monday – Sunday (WIB)</p>
+            <p className="font-body text-body-sm text-light-on-surface-variant">Monday – Friday (WIB)</p>
           </div>
         </article>
 
@@ -157,7 +157,7 @@ export function DashboardView({
           </header>
           <div>
             <p className="font-mono text-title-lg text-ceva-navy tabular-nums">08:00 AM – 05:00 PM</p>
-            <p className="font-body text-body-sm text-light-on-surface-variant">Jakarta Time Zone (WIB)</p>
+            <p className="font-body text-body-sm text-light-on-surface-variant">Monday – Friday (WIB)</p>
           </div>
         </article>
       </section>
@@ -293,9 +293,9 @@ export function DashboardView({
                   {DAY_SHORT.map((day, idx) => (
                     <th
                       key={day}
-                      className={`py-3 px-3 font-label text-label-md ${
-                        idx >= 5 ? 'text-light-on-surface-variant' : 'text-ceva-navy'
-                      } ${idx === TODAY_DAY_INDEX ? 'bg-light-secondary-container/40' : ''}`}
+                      className={`py-3 px-3 font-label text-label-md text-ceva-navy ${
+                        idx === TODAY_DAY_INDEX ? 'bg-light-secondary-container/40' : ''
+                      }`}
                     >
                       {day}
                     </th>
@@ -317,7 +317,7 @@ export function DashboardView({
                         <div className="font-mono text-body-sm text-light-on-surface-variant">{room.capacity}</div>
                       </button>
                     </td>
-                    {[0, 1, 2, 3, 4, 5, 6].map((dayIdx) => {
+                    {[0, 1, 2, 3, 4].map((dayIdx) => {
                       const dayItems = bookings.filter((b) => b.roomId === room.id && b.dayIndex === dayIdx);
                       return (
                         <td

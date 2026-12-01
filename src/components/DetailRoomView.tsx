@@ -257,7 +257,7 @@ export function DetailRoomView({
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <span className="font-mono text-mono-md text-ceva-navy font-semibold tabular-nums w-44 shrink-0">
-                        {formatHour(hour)} – {formatHour(hour + 1)}
+                        {formatHour(hour)} – {formatHour(hour + 0.5)}
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -325,7 +325,7 @@ export function DetailRoomView({
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <span className="font-mono text-mono-md text-on-warning-container font-semibold tabular-nums w-44 shrink-0">
-                        {formatHour(hour)} – {formatHour(hour + 1)}
+                        {formatHour(hour)} – {formatHour(hour + 0.5)}
                       </span>
                       <div className="min-w-0">
                         <p className="font-title text-title-md text-on-warning-container truncate">
@@ -353,7 +353,7 @@ export function DetailRoomView({
                 >
                   <div className="flex items-center gap-4">
                     <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums w-44 shrink-0">
-                      {formatHour(hour)} – {formatHour(hour + 1)}
+                      {formatHour(hour)} – {formatHour(hour + 0.5)}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
                       Available
@@ -389,7 +389,7 @@ export function DetailRoomView({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-on-light-brown font-medium">Operating Hours</dt>
-                <dd className="font-mono text-ceva-navy font-semibold">08:00 AM – 05:00 PM</dd>
+                <dd className="font-mono text-ceva-navy font-semibold text-right">Mon–Fri, 08:00 AM – 05:00 PM</dd>
               </div>
               <div className="flex flex-col gap-1">
                 <dt className="text-on-light-brown font-medium">Available Facilities</dt>
@@ -421,7 +421,7 @@ export function DetailRoomView({
           <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-3">
             <header className="flex items-center justify-between gap-2">
               <h2 className="font-headline text-title-md text-ceva-navy">This Week&apos;s Schedule</h2>
-              <span className="font-mono text-label-sm text-light-on-surface-variant">Mon – Sun</span>
+              <span className="font-mono text-label-sm text-light-on-surface-variant">Mon – Fri</span>
             </header>
 
             <div className="flex flex-col gap-2">

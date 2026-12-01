@@ -28,7 +28,11 @@ function loadInitialBookings(): Booking[] {
     const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (b: Booking) => typeof b.dayIndex === 'number' && b.dayIndex >= 0 && b.dayIndex < DAYS.length
+        );
+      }
     }
   } catch {
     // ignore storage errors
@@ -49,13 +53,17 @@ function loadInitialAdmin(): string | null {
 
 function getCurrentWibHour(): number {
   try {
-    const hourStr = new Intl.DateTimeFormat('en-GB', {
+    const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Jakarta',
       hour: '2-digit',
+      minute: '2-digit',
       hour12: false,
-    }).format(new Date());
-    const h = parseInt(hourStr, 10);
-    if (!Number.isNaN(h) && h >= 8 && h < 17) return h;
+    }).formatToParts(new Date());
+    const h = parseInt(parts.find((p) => p.type === 'hour')?.value ?? '', 10);
+    const m = parseInt(parts.find((p) => p.type === 'minute')?.value ?? '', 10);
+    if (!Number.isNaN(h) && h >= 8 && h < 17) {
+      return h + (!Number.isNaN(m) && m >= 30 ? 0.5 : 0);
+    }
   } catch {
     // fallback
   }

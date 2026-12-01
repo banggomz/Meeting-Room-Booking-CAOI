@@ -109,7 +109,7 @@ export function WeeklyCalendarView({
               Weekly Booking Calendar (WIB)
             </h1>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              30 Nov – 6 Dec 2026 • Click an empty time slot to book directly
+              30 Nov – 4 Dec 2026 (Mon–Fri) • Click an empty 30-min slot to book directly
             </p>
           </div>
         </div>
@@ -170,11 +170,11 @@ export function WeeklyCalendarView({
         ))}
       </div>
 
-      {/* Outlook-Style 7-Day Hourly Matrix */}
+      {/* Outlook-Style 5-Day Half-Hour Matrix (Mon-Fri) */}
       <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-x-auto">
-        <div className="min-w-[960px]">
+        <div className="min-w-[820px]">
           {/* Day Headers */}
-          <div className="grid grid-cols-[104px_repeat(7,minmax(115px,1fr))] bg-light-surface-container-low border-b border-light-outline-variant">
+          <div className="grid grid-cols-[104px_repeat(5,minmax(140px,1fr))] bg-light-surface-container-low border-b border-light-outline-variant">
             <div className="py-3 px-3 font-mono text-label-sm text-light-on-surface-variant border-r border-light-outline-variant/60 flex items-center justify-center">
               WIB
             </div>
@@ -200,14 +200,14 @@ export function WeeklyCalendarView({
             })}
           </div>
 
-          {/* Hour Rows */}
+          {/* 30-Minute Rows */}
           <div className="divide-y divide-light-outline-variant/60">
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="grid grid-cols-[104px_repeat(7,minmax(115px,1fr))] min-h-[72px]"
+                className="grid grid-cols-[104px_repeat(5,minmax(140px,1fr))] min-h-[56px]"
               >
-                <div className="py-2 px-2 font-mono text-body-sm text-light-on-surface-variant tabular-nums border-r border-light-outline-variant/60 flex items-start justify-center bg-light-surface-container-low/40 whitespace-nowrap">
+                <div className="py-2 px-2 font-mono text-body-sm text-light-on-surface-variant tabular-nums border-r border-light-outline-variant/60 flex items-center justify-center bg-light-surface-container-low/40 whitespace-nowrap">
                   {formatHour(hour)}
                 </div>
 

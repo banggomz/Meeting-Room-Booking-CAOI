@@ -83,16 +83,14 @@ export const ROOMS: Room[] = [
   },
 ];
 
-export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 export const DAY_DATES = [
   '30 Nov 2026',
   '1 Dec 2026',
   '2 Dec 2026',
   '3 Dec 2026',
   '4 Dec 2026',
-  '5 Dec 2026',
-  '6 Dec 2026',
 ];
 export const DAY_DATES_SHORT = [
   '30 Nov',
@@ -100,11 +98,14 @@ export const DAY_DATES_SHORT = [
   '2 Dec',
   '3 Dec',
   '4 Dec',
-  '5 Dec',
-  '6 Dec',
 ];
 
-export const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+export const HOURS = [
+  8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5,
+];
+export const END_HOURS = [
+  8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17,
+];
 export const TODAY_DAY_INDEX = 1; // Tuesday, 1 Dec 2026
 
 export const ADMIN_PASSWORD = 'bo0kink@ceva88**';
@@ -131,11 +132,13 @@ export const ADMIN_NOTIFICATION_EMAILS = ADMIN_ACCOUNTS.map((a) => a.email);
 
 export const DEFAULT_BOOKINGS: Booking[] = [];
 
-export function formatHour(h: number): string {
-  const period = h >= 12 ? 'PM' : 'AM';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
+export function formatHour(t: number): string {
+  const wholeHour = Math.floor(t);
+  const mins = t % 1 === 0.5 ? '30' : '00';
+  const period = wholeHour >= 12 ? 'PM' : 'AM';
+  const hour12 = wholeHour % 12 === 0 ? 12 : wholeHour % 12;
   const padded = hour12 < 10 ? `0${hour12}` : `${hour12}`;
-  return `${padded}:00 ${period}`;
+  return `${padded}:${mins} ${period}`;
 }
 
 export function getRoomById(roomId: string): Room {

@@ -3,6 +3,7 @@ import {
   ADMIN_NOTIFICATION_EMAILS,
   DAY_DATES,
   DAYS,
+  END_HOURS,
   findConflictingBooking,
   formatHour,
   getRoomById,
@@ -66,7 +67,7 @@ export function BookingModal({
       setRoomId(initialState.roomId ?? ROOMS[0].id);
       setDayIndex(initialState.dayIndex ?? TODAY_DAY_INDEX);
       setStartHour(sHour);
-      setEndHour(initialState.endHour ?? Math.min(sHour + 1, 17));
+      setEndHour(initialState.endHour ?? Math.min(sHour + 0.5, 17));
       setTitle('');
       setRequestor('');
       setEmail('');
@@ -216,7 +217,7 @@ export function BookingModal({
                   const nextStart = Number(e.target.value);
                   setStartHour(nextStart);
                   if (endHour <= nextStart) {
-                    setEndHour(Math.min(nextStart + 1, 17));
+                    setEndHour(Math.min(nextStart + 0.5, 17));
                   }
                   setErrorMsg('');
                 }}
@@ -240,9 +241,9 @@ export function BookingModal({
                 }}
                 className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20 outline-none"
               >
-                {HOURS.map((h) => (
-                  <option key={h + 1} value={h + 1}>
-                    {formatHour(h + 1)} WIB
+                {END_HOURS.filter((h) => h > startHour).map((h) => (
+                  <option key={h} value={h}>
+                    {formatHour(h)} WIB
                   </option>
                 ))}
               </select>
