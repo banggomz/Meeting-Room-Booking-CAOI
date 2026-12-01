@@ -72,7 +72,7 @@ export function DashboardView({
 
           <div className="flex flex-row md:flex-col justify-between items-center md:items-end gap-4 shrink-0">
             <img
-              src="/assets/aistudio/CEVA_WhiteRed_33a480fb.png"
+              src={`${import.meta.env.BASE_URL}assets/aistudio/CEVA_WhiteRed_33a480fb.png`}
               alt="CEVA Logistics"
               className="h-14 sm:h-16 md:h-20 w-auto object-contain select-none"
             />
