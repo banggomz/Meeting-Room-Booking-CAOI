@@ -1,0 +1,632 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Jadwal Ruangan — CEVA Meeting Room</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cb175f60fb47904d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ceva-navy': '#0A2351',
+        'ceva-blue': '#1D63B8',
+        'ceva-red': '#D91C24',
+        'on-ceva-red': '#FFFFFF',
+        'light-brown': '#C89F7B',
+        'light-brown-soft': '#F5ECE3',
+        'on-light-brown': '#3D2612',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#000E2F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A2351',
+        'light-on-primary-container': '#D9E2FF',
+        'light-secondary': '#125DB2',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6E3FF',
+        'light-on-secondary-container': '#003063',
+        'light-tertiary': '#B0121A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD6',
+        'light-on-tertiary-container': '#690007',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FD',
+        'light-on-background': '#1B1B1F',
+        'light-surface': '#FAF8FD',
+        'light-surface-dim': '#DBD9DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF2',
+        'light-surface-container-high': '#E9E7EC',
+        'light-surface-container-highest': '#E3E2E6',
+        'light-on-surface': '#1B1B1F',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#44464F',
+        'light-outline': '#757780',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#303034',
+        'light-inverse-on-surface': '#F2F0F5',
+        'light-inverse-primary': '#B1C6FD',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B1C6FD',
+        'dark-on-primary': '#182F5D',
+        'dark-primary-container': '#0A2351',
+        'dark-on-primary-container': '#D9E2FF',
+        'dark-secondary': '#A9C7FF',
+        'dark-on-secondary': '#003063',
+        'dark-secondary-container': '#0056AA',
+        'dark-on-secondary-container': '#D6E3FF',
+        'dark-tertiary': '#FFB4AC',
+        'dark-on-tertiary': '#690007',
+        'dark-tertiary-container': '#530004',
+        'dark-on-tertiary-container': '#FFDAD6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121317',
+        'dark-on-background': '#E3E2E6',
+        'dark-surface': '#121317',
+        'dark-surface-dim': '#121317',
+        'dark-surface-bright': '#38393D',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1F',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E3E2E6',
+        'dark-surface-variant': '#44464F',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#44464F',
+        'dark-inverse-surface': '#E3E2E6',
+        'dark-inverse-on-surface': '#303034',
+        'dark-inverse-primary': '#495D8E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col" style="background-image: linear-gradient(to bottom right, rgba(250,248,253,0.88), rgba(245,236,227,0.85)), url(&#39;https://lh3.googleusercontent.com/aida/ALJJyrCpmQalT8VFEXkF5d6KJxD27d-XUDzM3Dii3-9fklQXrEwq08-dezvlRDHRsFafmNxRax0fAGoJQ8_hvSYTsxNol1SzMYoVgYpagg_d_k1VxB_AAjoLXYBVA7EbK4yzvMywf7vAGL2FLaSio4JUPVM09gMc8fNRHaDcEyWcK-370QgyD8780aPTPKh9vt_DcI_ENY2mTaeOBLSWZ9HK7QoRmE7qM53hnVRXYdDFwrHLEDB-BXk13NSJuG1G&#39;); background-size: cover; background-position: center; background-attachment: fixed;" data-stitch-original-style="92e3b12f44710298===../../images/ceva_bg_abstract.jpg">
+
+  <!-- Shared App Shell Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-ceva-navy to-ceva-blue text-light-on-primary shadow-md">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded bg-ceva-red flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-on-ceva-red text-[20px]">meeting_room</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg leading-tight tracking-tight">CEVA Meeting Room</span>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-primary-container">JKT Time (WIB) • 08:00–17:00</span>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Navigasi Utama" class="flex items-center gap-2">
+        <a href="DashboardJadwalRuangan.html" aria-current="page" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-ceva-navy/85 text-light-on-primary font-label text-label-lg shadow-sm">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../kalender-booking/KalenderBookingMingguan.html" class="inline-flex items-center gap-2 px-4 py-2 rounded text-light-on-primary hover:bg-ceva-navy/50 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_view_week</span>
+          <span data-design-text-token="label-lg">Kalender Booking</span>
+        </a>
+      </nav>
+
+      <!-- Actions & Admin Status -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded bg-ceva-navy/80 text-light-on-primary font-mono text-mono-md tabular-nums">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+          <span id="live-wib-clock">09:45 WIB</span>
+        </div>
+
+        <button id="btn-admin-auth" type="button" onclick="openAdminModal()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-light-on-primary/40 bg-ceva-navy/75 text-light-on-primary font-label text-label-md hover:bg-ceva-navy transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">admin_panel_settings</span>
+          <span id="admin-btn-label" data-design-text-token="label-md">Login Admin</span>
+        </button>
+
+        <a href="../kalender-booking/KalenderBookingMingguan.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-ceva-red text-on-ceva-red font-label text-label-lg shadow-sm hover:bg-light-tertiary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_add_on</span>
+          <span data-design-text-token="label-lg">Booking Ruangan</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-8">
+
+    <!-- Visual Hero Banner with CEVA Room Photo -->
+    <section class="relative rounded-lg overflow-hidden shadow-md border border-light-brown/60 bg-ceva-navy text-light-on-primary">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbs9WNXKD5VddZj5EaqbRLndCwc9rSIvOQVd0WZaaC3crz5MWnH-3lShnnWvdIe65czT1Rp3jj5V88MQN3Aya_eJwO0vK5GTh2UCz8Yf1eQWdYvHjhNKo8DaXj3e_Zjqwk6ONkZSqO2GMaUnVxIGCF_kNzAjxgS5V-jopYAmctAT_l5Xc2P6Oq9LyB3v_hk8jQtxfO6LvOFwOxjm2qcB3Eoo8Y5zk2rlBW3Mo1wfzmSsSIDkc9hwSfTBbm9D2YwA" alt="Ruang Meeting CEVA Logistics" class="absolute inset-0 w-full h-full object-cover opacity-35" data-stitch-original-src="f06ae6c0cf37ae86===../../images/room_boardroom_large.jpg">
+      <div class="relative z-10 bg-gradient-to-r from-ceva-navy/95 via-ceva-navy/80 to-ceva-blue/70 p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex flex-col gap-1.5 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full bg-light-brown-soft text-on-light-brown font-label text-label-sm">
+            CEVA Logistics Indonesia • 08:00–17:00 WIB
+          </span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary">Dashboard Jadwal Ruang Meeting</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">
+            Pantau ketersediaan 9 ruang meeting hari ini dan ringkasan jadwal 1 minggu (Senin–Minggu, Waktu Jakarta).
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="inline-flex rounded border border-light-on-primary/30 bg-ceva-navy/85 p-1">
+            <button id="tab-today" type="button" onclick="switchDashboardView(&#39;today&#39;)" class="px-3.5 py-1.5 rounded bg-ceva-red text-on-ceva-red font-label text-label-md transition-colors duration-state-change">
+              Hari Ini
+            </button>
+            <button id="tab-week" type="button" onclick="switchDashboardView(&#39;week&#39;)" class="px-3.5 py-1.5 rounded text-light-on-primary hover:bg-ceva-blue/40 font-label text-label-md transition-colors duration-state-change">
+              Ringkasan 1 Minggu
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Row -->
+    <section aria-label="Ringkasan Metrik Hari Ini" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-md p-5 shadow-sm flex flex-col justify-between gap-2">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Booking Hari Ini</h2>
+          <span class="material-symbols-outlined text-ceva-blue text-[20px]">event_note</span>
+        </header>
+        <div>
+          <p id="kpi-today-count" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ceva-navy tabular-nums">0</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Jadwal aktif hari ini</p>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-md p-5 shadow-sm flex flex-col justify-between gap-2">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Ruangan Tersedia</h2>
+          <span class="material-symbols-outlined text-success text-[20px]">check_circle</span>
+        </header>
+        <div>
+          <p id="kpi-available-rooms" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ceva-navy tabular-nums">9 / 9</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Siap dibooking langsung</p>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-md p-5 shadow-sm flex flex-col justify-between gap-2">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Booking 1 Minggu</h2>
+          <span class="material-symbols-outlined text-ceva-blue text-[20px]">date_range</span>
+        </header>
+        <div>
+          <p id="kpi-week-count" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ceva-navy tabular-nums">0</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Senin – Minggu (WIB)</p>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-md p-5 shadow-sm flex flex-col justify-between gap-2">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Jam Operasional</h2>
+          <span class="material-symbols-outlined text-ceva-red text-[20px]">schedule</span>
+        </header>
+        <div>
+          <p data-design-text-token="headline-sm" class="font-mono text-headline-sm text-ceva-navy tabular-nums">08:00 – 17:00</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Zona Waktu Jakarta (WIB)</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- View 1: Today's Room Grid (9 Rooms) -->
+    <section id="section-today-view" class="flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-ceva-navy">Status Ruang Meeting Hari Ini</h2>
+        <span id="today-date-label" data-design-text-token="label-md" class="font-mono text-label-md text-light-on-surface-variant">Selasa, 1 Des 2026</span>
+      </div>
+
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- View 2: 1-Week Summary by Room -->
+    <section id="section-week-view" class="hidden flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-ceva-navy">Ringkasan Jadwal 1 Minggu per Ruang Meeting</h2>
+        <a href="../kalender-booking/KalenderBookingMingguan.html" class="inline-flex items-center gap-1.5 text-ceva-blue hover:text-ceva-navy font-label text-label-md">
+          <span>Buka Kalender Outlook Lengkap</span>
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <th class="py-3 px-4 font-label text-label-md text-ceva-navy">Ruang Meeting</th>
+              <th class="py-3 px-3 font-label text-label-md text-ceva-navy">Sen</th>
+              <th class="py-3 px-3 font-label text-label-md text-ceva-navy">Sel</th>
+              <th class="py-3 px-3 font-label text-label-md text-ceva-navy">Rab</th>
+              <th class="py-3 px-3 font-label text-label-md text-ceva-navy">Kam</th>
+              <th class="py-3 px-3 font-label text-label-md text-ceva-navy">Jum</th>
+              <th class="py-3 px-3 font-label text-label-md text-light-on-surface-variant">Sab</th>
+              <th class="py-3 px-3 font-label text-label-md text-light-on-surface-variant">Min</th>
+            </tr>
+          </thead>
+          <tbody id="weekly-matrix-body" class="divide-y divide-light-outline-variant/60">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Today's Booking List Table -->
+    <section class="flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-ceva-navy">Daftar Jadwal Booking Hari Ini</h2>
+        <span id="admin-mode-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+          Semua karyawan dapat booking langsung. Hanya 3 Admin yang dapat mengedit jadwal.
+        </span>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <th class="py-3 px-4 font-label text-label-md text-ceva-navy">Waktu (WIB)</th>
+              <th class="py-3 px-4 font-label text-label-md text-ceva-navy">Ruang Meeting</th>
+              <th class="py-3 px-4 font-label text-label-md text-ceva-navy">Agenda Meeting</th>
+              <th class="py-3 px-4 font-label text-label-md text-ceva-navy">Requestor</th>
+              <th class="py-3 px-4 font-label text-label-md text-ceva-navy text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="today-bookings-table" class="divide-y divide-light-outline-variant/60">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Admin Login Modal -->
+  <dialog id="admin-login-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-md rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-xl p-0 backdrop:bg-ceva-navy/50">
+    <header class="flex items-start justify-between gap-4 px-6 py-4 bg-gradient-to-r from-ceva-navy to-ceva-blue text-light-on-primary">
+      <div>
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">Login Admin (Khusus 3 Admin)</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Masuk untuk mengedit atau membatalkan jadwal booking.</p>
+      </div>
+      <button type="button" onclick="closeAdminModal()" aria-label="Tutup dialog" class="p-1 rounded text-light-on-primary hover:bg-light-surface-bright/15">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </header>
+    <form onsubmit="handleAdminLogin(event)" class="p-6 flex flex-col gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-ceva-navy">Pilih Akun Admin</span>
+        <select id="admin-email-select" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20">
+          <option value="admin.facility@cevalogistics.com">Admin 1 — Facility Management</option>
+          <option value="admin.ga@cevalogistics.com">Admin 2 — General Affairs</option>
+          <option value="admin.it@cevalogistics.com">Admin 3 — IT Operations</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-ceva-navy">PIN / Password Admin</span>
+        <input id="admin-password-input" type="password" value="ceva2026" required class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Demo PIN: <span class="font-mono">ceva2026</span></span>
+      </label>
+      <div class="pt-2 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2 rounded bg-ceva-red text-on-ceva-red font-label text-label-lg hover:bg-light-tertiary">
+          Masuk sebagai Admin
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script data-stitch-original-script="f06ae6c0cf37ae86===../../images/room_boardroom_large.jpg|||284aeab10b613829===../../images/room_combine_suite.jpg|||860fd6e54b0a8900===../../images/room_huddle_medium.jpg">
+    const ROOMS = [
+      { id: 'jayawijaya', name: 'Jayawijaya', capacity: '24 pax', facilities: 'Interactive Projector, TV, Audio & Visual' },
+      { id: 'agung', name: 'Agung', capacity: '5-6 Pax', facilities: 'TV' },
+      { id: 'rinjani', name: 'Rinjani', capacity: '5-6 Pax', facilities: 'TV' },
+      { id: 'semeru', name: 'Semeru', capacity: '4 Pax', facilities: 'N/A' },
+      { id: 'kerinci', name: 'Kerinci', capacity: '5-6 Pax', facilities: 'Smart TV' },
+      { id: 'krakatau', name: 'Krakatau', capacity: '5-6 Pax', facilities: 'Projector' },
+      { id: 'unit-c', name: 'Unit C', capacity: '7-10 Pax', facilities: 'Smart TV' },
+      { id: 'combine-agung-rinjani', name: 'Combine Agung & Rinjani', capacity: '10-12 pax', facilities: 'Smart TV & TV' },
+      { id: 'combine-kerinci-krakatau', name: 'Combine Kerinci & Krakatau', capacity: '12-15 pax', facilities: 'Smart TV & Projector' }
+    ];
+
+    const DEFAULT_BOOKINGS = [
+      { id: 'b1', roomId: 'jayawijaya', dayIndex: 1, startHour: 9, endHour: 11, title: 'Weekly Operations Review', requestor: 'Rina Kusuma', email: 'rina.kusuma@cevalogistics.com' },
+      { id: 'b2', roomId: 'jayawijaya', dayIndex: 1, startHour: 14, endHour: 16, title: 'Q4 Freight Townhall', requestor: 'Hendra Wijaya', email: 'hendra.w@cevalogistics.com' },
+      { id: 'b3', roomId: 'agung', dayIndex: 1, startHour: 10, endHour: 12, title: 'Vendor Sync Logistics', requestor: 'Dimas Pratama', email: 'dimas.p@cevalogistics.com' },
+      { id: 'b4', roomId: 'kerinci', dayIndex: 1, startHour: 13, endHour: 14, title: '1-on-1 HR Onboarding', requestor: 'Sari Dewi', email: 'sari.dewi@cevalogistics.com' },
+      { id: 'b5', roomId: 'unit-c', dayIndex: 0, startHour: 9, endHour: 11, title: 'Monday Kickoff Supply Chain', requestor: 'Budi Santoso', email: 'budi.s@cevalogistics.com' },
+      { id: 'b6', roomId: 'combine-kerinci-krakatau', dayIndex: 2, startHour: 10, endHour: 12, title: 'Client Presentation — Automotive', requestor: 'Andi Gunawan', email: 'andi.g@cevalogistics.com' },
+      { id: 'b7', roomId: 'krakatau', dayIndex: 3, startHour: 14, endHour: 16, title: 'Warehouse KPI Alignment', requestor: 'Maya Putri', email: 'maya.p@cevalogistics.com' },
+      { id: 'b8', roomId: 'rinjani', dayIndex: 4, startHour: 9, endHour: 10, title: 'Finance Audit Prep', requestor: 'Taufik Hidayat', email: 'taufik.h@cevalogistics.com' }
+    ];
+
+    const TODAY_DAY_INDEX = 1; // Selasa (1 Des 2026)
+    let currentAdmin = null;
+
+    function loadState() {
+      try {
+        const savedBookings = localStorage.getItem('ceva_bookings_v1');
+        const savedAdmin = localStorage.getItem('ceva_admin_v1');
+        if (savedAdmin) currentAdmin = JSON.parse(savedAdmin);
+        return savedBookings ? JSON.parse(savedBookings) : DEFAULT_BOOKINGS;
+      } catch (e) {
+        return DEFAULT_BOOKINGS;
+      }
+    }
+
+    function saveBookings(bookings) {
+      try {
+        localStorage.setItem('ceva_bookings_v1', JSON.stringify(bookings));
+      } catch (e) {}
+    }
+
+    let bookings = loadState();
+
+    function updateAdminUI() {
+      const btnLabel = document.getElementById('admin-btn-label');
+      const hint = document.getElementById('admin-mode-hint');
+      if (currentAdmin) {
+        btnLabel.textContent = 'Admin: ' + currentAdmin.split('@')[0].replace('admin.', '').toUpperCase() + ' (Logout)';
+        hint.textContent = 'Mode Admin Aktif (' + currentAdmin + ') — Anda dapat mengedit atau menghapus jadwal di kalender.';
+      } else {
+        btnLabel.textContent = 'Login Admin';
+        hint.textContent = 'Semua karyawan dapat booking langsung. Hanya 3 Admin yang dapat mengedit jadwal.';
+      }
+    }
+
+    function openAdminModal() {
+      if (currentAdmin) {
+        currentAdmin = null;
+        try { localStorage.removeItem('ceva_admin_v1'); } catch (e) {}
+        updateAdminUI();
+        renderAll();
+        return;
+      }
+      document.getElementById('admin-login-modal').showModal();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-login-modal').close();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email-select').value;
+      const pin = document.getElementById('admin-password-input').value;
+      if (pin === 'ceva2026') {
+        currentAdmin = email;
+        try { localStorage.setItem('ceva_admin_v1', JSON.stringify(email)); } catch (err) {}
+        closeAdminModal();
+        updateAdminUI();
+        renderAll();
+      }
+    }
+
+    function switchDashboardView(view) {
+      const todaySec = document.getElementById('section-today-view');
+      const weekSec = document.getElementById('section-week-view');
+      const tabToday = document.getElementById('tab-today');
+      const tabWeek = document.getElementById('tab-week');
+
+      if (view === 'today') {
+        todaySec.classList.remove('hidden');
+        todaySec.classList.add('flex');
+        weekSec.classList.add('hidden');
+        weekSec.classList.remove('flex');
+        tabToday.className = 'px-3.5 py-1.5 rounded bg-ceva-navy text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+        tabWeek.className = 'px-3.5 py-1.5 rounded text-light-on-surface-variant hover:text-ceva-navy font-label text-label-md transition-colors duration-state-change';
+      } else {
+        weekSec.classList.remove('hidden');
+        weekSec.classList.add('flex');
+        todaySec.classList.add('hidden');
+        todaySec.classList.remove('flex');
+        tabWeek.className = 'px-3.5 py-1.5 rounded bg-ceva-navy text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+        tabToday.className = 'px-3.5 py-1.5 rounded text-light-on-surface-variant hover:text-ceva-navy font-label text-label-md transition-colors duration-state-change';
+      }
+    }
+
+    function formatHour(h) {
+      return (h < 10 ? '0' : '') + h + ':00';
+    }
+
+    function deleteBooking(id) {
+      if (!currentAdmin) return;
+      bookings = bookings.filter(b => b.id !== id);
+      saveBookings(bookings);
+      renderAll();
+    }
+
+    function renderAll() {
+      const todayBookings = bookings.filter(b => b.dayIndex === TODAY_DAY_INDEX);
+      document.getElementById('kpi-today-count').textContent = todayBookings.length;
+      document.getElementById('kpi-week-count').textContent = bookings.length;
+
+      const busyRoomIds = new Set(todayBookings.filter(b => b.startHour <= 10 && b.endHour > 9).map(b => b.roomId));
+      const availableCount = ROOMS.length - busyRoomIds.size;
+      document.getElementById('kpi-available-rooms').textContent = availableCount + ' / ' + ROOMS.length;
+
+      // Render 9 Room Cards
+      const grid = document.getElementById('rooms-grid');
+      grid.innerHTML = ROOMS.map(room => {
+        const roomToday = todayBookings.filter(b => b.roomId === room.id).sort((a, b) => a.startHour - b.startHour);
+        const isBusyNow = roomToday.some(b => b.startHour <= 10 && b.endHour > 9);
+        const badgeHtml = isBusyNow
+          ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-warning"></span>Sedang Dipakai</span>'
+          : '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Tersedia</span>';
+
+        const roomPhoto = room.id === 'jayawijaya'
+          ? 'https://lh3.googleusercontent.com/aida/ALJJyrCbs9WNXKD5VddZj5EaqbRLndCwc9rSIvOQVd0WZaaC3crz5MWnH-3lShnnWvdIe65czT1Rp3jj5V88MQN3Aya_eJwO0vK5GTh2UCz8Yf1eQWdYvHjhNKo8DaXj3e_Zjqwk6ONkZSqO2GMaUnVxIGCF_kNzAjxgS5V-jopYAmctAT_l5Xc2P6Oq9LyB3v_hk8jQtxfO6LvOFwOxjm2qcB3Eoo8Y5zk2rlBW3Mo1wfzmSsSIDkc9hwSfTBbm9D2YwA'
+          : (room.id.startsWith('combine-') ? 'https://lh3.googleusercontent.com/aida/ALJJyrASSTs6Kam-9VVAhnr9r4V_7PHUYenpG8EloTbBGhZ-Mrj8t6ayhrIJQcPcml2WJbSAR7b557YcI95o6ow-vfHE_d-nuW16BGUHsonNNDhAvYiWsc9B1DjSG__QOFAiyFzPz0oCF8IUFexxyBYjaPYKTOI5JKUsae3RHcBoppTkIkmoZX7teGH9LaFLv3zwo0ABvx1m5vYRLcCvdMIcn_zRis6YNnsbzKW6Mjp3RBSefbi9MvsAZ7A' : 'https://lh3.googleusercontent.com/aida/ALJJyrBKdEam-R6NdmBpJ1x3_D5SM7buT33u4-YLAVLoYTW8UcJQx326Axe3crQIYkv_Pyzvg9V3tqeiJQKFRSV32pxzp1o4T_EeeocebPKDy-pH3LIfdA3VRemHoFwwWllnqLHnzHRt9Uo2ZmM9FQV5Sdwf-DA6PPbj-j0ucw05JskQx-7Wmz7Cfi2fnavtOQBX8tWN0NKl4BMiGJvOf4VAoyhW8VfX8vjqp8CP0Gn2I1QNDnRb1aXZwyaaoOUwFrg');
+
+        const slotsSummary = roomToday.length > 0
+          ? roomToday.map(b => `<div class="flex items-center justify-between text-body-sm bg-light-surface-container-low px-2.5 py-1.5 rounded"><span class="font-medium text-ceva-navy truncate pr-2">${b.title}</span><span class="font-mono text-light-on-surface-variant shrink-0 tabular-nums">${formatHour(b.startHour)}–${formatHour(b.endHour)}</span></div>`).join('')
+          : '<p class="font-body text-body-sm text-light-on-surface-variant italic">Belum ada jadwal hari ini (08:00–17:00 WIB)</p>';
+
+        return `
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+            class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between hover:border-ceva-blue transition-colors duration-state-change shadow-sm">
+            <div class="relative h-32 w-full bg-ceva-navy overflow-hidden">
+              <img src="${roomPhoto}" alt="Ruang ${room.name}" class="w-full h-full object-cover">
+              <div class="absolute top-2.5 right-2.5">${badgeHtml}</div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-ceva-navy">${room.name}</h3>
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">${room.capacity}</p>
+                  </div>
+                </header>
+                <div class="flex items-center gap-1.5 text-body-sm text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px] text-ceva-blue shrink-0">tv</span>
+                  <span>${room.facilities}</span>
+                </div>
+                <div class="flex flex-col gap-1.5 pt-1">
+                  ${slotsSummary}
+                </div>
+              </div>
+              <footer class="pt-3 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                <a href="../detail-ruang/DetailRuangMeeting.html" class="font-label text-label-sm text-ceva-blue hover:text-ceva-navy">Detail Ruang</a>
+                <a href="../kalender-booking/KalenderBookingMingguan.html?room=${room.id}"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-ceva-navy text-light-on-primary font-label text-label-md hover:bg-ceva-blue transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]">calendar_add_on</span>
+                  <span>Booking</span>
+                </a>
+              </footer>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Render 1-Week Matrix
+      const matrixBody = document.getElementById('weekly-matrix-body');
+      matrixBody.innerHTML = ROOMS.map(room => {
+        const cells = [0, 1, 2, 3, 4, 5, 6].map(dayIdx => {
+          const dayItems = bookings.filter(b => b.roomId === room.id && b.dayIndex === dayIdx);
+          if (dayItems.length === 0) {
+            return `<td class="py-3 px-3 text-body-sm text-light-on-surface-variant">—</td>`;
+          }
+          return `<td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm tabular-nums">${dayItems.length} jadwal</span></td>`;
+        }).join('');
+        return `
+          <tr class="hover:bg-light-surface-container-low/50">
+            <td class="py-3 px-4">
+              <div class="font-title text-title-md text-ceva-navy">${room.name}</div>
+              <div class="font-mono text-body-sm text-light-on-surface-variant">${room.capacity}</div>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      // Render Today Bookings Table
+      const tableBody = document.getElementById('today-bookings-table');
+      if (todayBookings.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="py-6 px-4 text-center text-body-md text-light-on-surface-variant">Belum ada jadwal booking untuk hari ini.</td></tr>';
+      } else {
+        tableBody.innerHTML = todayBookings.sort((a, b) => a.startHour - b.startHour).map(b => {
+          const room = ROOMS.find(r => r.id === b.roomId);
+          const adminActions = currentAdmin
+            ? `<button type="button" onclick="deleteBooking('${b.id}')" class="px-2.5 py-1 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm hover:bg-ceva-red hover:text-on-ceva-red transition-colors">Hapus (Admin)</button>`
+            : `<span class="font-body text-body-sm text-light-on-surface-variant">Terkunci</span>`;
+          return `
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="py-3 px-4 font-mono text-mono-md text-ceva-navy tabular-nums">${formatHour(b.startHour)} – ${formatHour(b.endHour)} WIB</td>
+              <td class="py-3 px-4 font-title text-title-md text-ceva-navy">${room ? room.name : b.roomId}</td>
+              <td class="py-3 px-4 font-body text-body-md text-light-on-surface">${b.title}</td>
+              <td class="py-3 px-4">
+                <div class="font-body text-body-md text-light-on-surface">${b.requestor}</div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">${b.email}</div>
+              </td>
+              <td class="py-3 px-4 text-right">${adminActions}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    updateAdminUI();
+    renderAll();
+  </script>
+
+
+</body></html>

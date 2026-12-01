@@ -1,0 +1,349 @@
+import { useEffect, useState } from 'react';
+import { AdminLoginModal } from './components/AdminLoginModal';
+import { BookingModal, type BookingModalInitialState } from './components/BookingModal';
+import { DashboardView } from './components/DashboardView';
+import { DetailRoomView } from './components/DetailRoomView';
+import { Header } from './components/Header';
+import { WeeklyCalendarView } from './components/WeeklyCalendarView';
+import {
+  ADMIN_NOTIFICATION_EMAILS,
+  buildBookingApprovalMailto,
+  DAY_DATES,
+  DAYS,
+  DEFAULT_BOOKINGS,
+  formatHour,
+  getRoomById,
+  ROOMS,
+  STITCH_IMAGES,
+  TODAY_DAY_INDEX,
+} from './data/rooms';
+import type { Booking, ViewMode } from './types';
+
+const BOOKINGS_STORAGE_KEY = 'ceva_bookings_v2';
+const ADMIN_STORAGE_KEY = 'ceva_admin_v2';
+
+function loadInitialBookings(): Booking[] {
+  try {
+    localStorage.removeItem('ceva_bookings_v1');
+    const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_BOOKINGS;
+}
+
+function loadInitialAdmin(): string | null {
+  try {
+    localStorage.removeItem('ceva_admin_v1');
+    const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function getCurrentWibHour(): number {
+  try {
+    const hourStr = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      hour12: false,
+    }).format(new Date());
+    const h = parseInt(hourStr, 10);
+    if (!Number.isNaN(h) && h >= 8 && h < 17) return h;
+  } catch {
+    // fallback
+  }
+  return 9;
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState<Booking[]>(loadInitialBookings);
+  const [currentAdmin, setCurrentAdmin] = useState<string | null>(loadInitialAdmin);
+  const [activeView, setActiveView] = useState<ViewMode>('dashboard');
+  const [selectedRoomId, setSelectedRoomId] = useState<string>(ROOMS[0].id);
+  const [calendarRoomFilter, setCalendarRoomFilter] = useState<string>('all');
+  const [currentWibHour, setCurrentWibHour] = useState<number>(getCurrentWibHour);
+
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingModalInit, setBookingModalInit] = useState<BookingModalInitialState>({});
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMailto, setToastMailto] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings));
+    } catch {
+      // ignore
+    }
+  }, [bookings]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCurrentWibHour(getCurrentWibHour());
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const showToast = (message: string, mailto: string | null = null) => {
+    setToastMessage(message);
+    setToastMailto(mailto);
+  };
+
+  const dismissToast = () => {
+    setToastMessage(null);
+    setToastMailto(null);
+  };
+
+  const handleNavigate = (view: ViewMode) => {
+    setActiveView(view);
+    if (view === 'calendar') {
+      setCalendarRoomFilter('all');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenRoomDetail = (roomId: string) => {
+    setSelectedRoomId(roomId);
+    setActiveView('detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenWeeklyCalendar = (roomId?: string) => {
+    setCalendarRoomFilter(roomId ?? 'all');
+    setActiveView('calendar');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAdminActionClick = () => {
+    if (currentAdmin) {
+      setCurrentAdmin(null);
+      try {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      showToast('You have signed out of Admin Mode.');
+    } else {
+      setIsAdminModalOpen(true);
+    }
+  };
+
+  const handleAdminLogin = (email: string) => {
+    setCurrentAdmin(email);
+    try {
+      localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(email));
+    } catch {
+      // ignore
+    }
+    showToast(`Admin Mode active (${email}).`);
+  };
+
+  const handleOpenBookingModal = (roomId?: string, dayIndex?: number, startHour?: number) => {
+    setBookingModalInit({
+      roomId: roomId ?? (activeView === 'detail' ? selectedRoomId : ROOMS[0].id),
+      dayIndex: dayIndex ?? TODAY_DAY_INDEX,
+      startHour: startHour ?? 11,
+      editingBooking: null,
+    });
+    setIsBookingModalOpen(true);
+  };
+
+  const handleEditBooking = (booking: Booking) => {
+    setBookingModalInit({ editingBooking: booking });
+    setIsBookingModalOpen(true);
+  };
+
+  const handleApproveBooking = (id: string) => {
+    if (!currentAdmin) return;
+    const target = bookings.find((b) => b.id === id);
+    setBookings((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, status: 'approved' } : b))
+    );
+    if (target) {
+      const room = getRoomById(target.roomId);
+      showToast(`Booking "${target.title}" for ${room.name} approved by ${currentAdmin}.`);
+    }
+  };
+
+  const handleSaveBooking = (data: Omit<Booking, 'id'>, editingId?: string) => {
+    const room = getRoomById(data.roomId);
+    if (editingId) {
+      setBookings((prev) =>
+        prev.map((b) => (b.id === editingId ? { ...data, id: editingId } : b))
+      );
+      showToast(
+        `Updated booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
+          data.endHour
+        )} WIB).`
+      );
+    } else {
+      const newBooking: Booking = {
+        ...data,
+        id: `b_${Date.now()}`,
+      };
+      setBookings((prev) => [...prev, newBooking]);
+      const mailto = buildBookingApprovalMailto({
+        roomName: room.name,
+        dayLabel: `${DAYS[data.dayIndex]}, ${DAY_DATES[data.dayIndex]}`,
+        startHour: data.startHour,
+        endHour: data.endHour,
+        title: data.title,
+        requestor: data.requestor,
+        email: data.email,
+      });
+      showToast(
+        `Booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
+          data.endHour
+        )} WIB) submitted! Notification email prepared for ${ADMIN_NOTIFICATION_EMAILS.join(', ')} (CC: ${data.email}) to approve or modify.`,
+        mailto
+      );
+    }
+  };
+
+  const handleDeleteBooking = (id: string) => {
+    if (!currentAdmin) return;
+    const target = bookings.find((b) => b.id === id);
+    setBookings((prev) => prev.filter((b) => b.id !== id));
+    if (target) {
+      const room = getRoomById(target.roomId);
+      showToast(`Booking "${target.title}" for ${room.name} was deleted by Admin.`);
+    }
+  };
+
+  const bgGradient =
+    activeView === 'detail'
+      ? `linear-gradient(to bottom right, rgba(214,227,255,0.75), rgba(245,236,227,0.88), rgba(255,218,214,0.65)), url('${STITCH_IMAGES.bgAbstract}')`
+      : `linear-gradient(to bottom right, rgba(250,248,253,0.88), rgba(245,236,227,0.85)), url('${STITCH_IMAGES.bgAbstract}')`;
+
+  return (
+    <div
+      className="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col"
+      style={{
+        backgroundImage: bgGradient,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+      }}
+    >
+      <Header
+        activeView={activeView}
+        onNavigate={handleNavigate}
+        currentAdmin={currentAdmin}
+        onAdminActionClick={handleAdminActionClick}
+      />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+        {activeView === 'dashboard' && toastMessage && (
+          <div role="status" className="mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 rounded-md bg-success-container border border-success/30 text-on-success-container shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-success text-[20px]" aria-hidden="true">
+                  mark_email_read
+                </span>
+                <p className="font-body text-body-md font-medium">{toastMessage}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                {toastMailto && (
+                  <a
+                    href={toastMailto}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-success text-white font-label text-label-sm hover:opacity-90 transition-opacity whitespace-nowrap"
+                  >
+                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                      mail
+                    </span>
+                    <span>Open Email Draft</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={dismissToast}
+                  aria-label="Close notification"
+                  className="text-on-success-container hover:opacity-75 transition-opacity"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeView === 'dashboard' && (
+          <DashboardView
+            bookings={bookings}
+            currentAdmin={currentAdmin}
+            currentWibHour={currentWibHour}
+            onOpenRoomDetail={handleOpenRoomDetail}
+            onOpenWeeklyCalendar={handleOpenWeeklyCalendar}
+            onOpenBookingModal={(roomId) => handleOpenBookingModal(roomId)}
+            onApproveBooking={handleApproveBooking}
+            onEditBooking={handleEditBooking}
+            onDeleteBooking={handleDeleteBooking}
+          />
+        )}
+
+        {activeView === 'detail' && (
+          <DetailRoomView
+            selectedRoomId={selectedRoomId}
+            bookings={bookings}
+            currentAdmin={currentAdmin}
+            currentWibHour={currentWibHour}
+            toastMessage={toastMessage}
+            toastMailto={toastMailto}
+            onDismissToast={dismissToast}
+            onSelectRoom={(id) => setSelectedRoomId(id)}
+            onBackToDashboard={() => handleNavigate('dashboard')}
+            onOpenCalendarForRoom={(roomId) => handleOpenWeeklyCalendar(roomId)}
+            onOpenQuickBooking={(roomId, hour) =>
+              handleOpenBookingModal(roomId, TODAY_DAY_INDEX, hour)
+            }
+            onOpenAdminModal={handleAdminActionClick}
+            onApproveBooking={handleApproveBooking}
+            onEditBooking={handleEditBooking}
+            onDeleteBooking={handleDeleteBooking}
+          />
+        )}
+
+        {activeView === 'calendar' && (
+          <WeeklyCalendarView
+            bookings={bookings}
+            selectedRoomFilter={calendarRoomFilter}
+            currentAdmin={currentAdmin}
+            toastMessage={toastMessage}
+            toastMailto={toastMailto}
+            onDismissToast={dismissToast}
+            onChangeRoomFilter={(filter) => setCalendarRoomFilter(filter)}
+            onBackToDashboard={() => handleNavigate('dashboard')}
+            onOpenRoomDetail={handleOpenRoomDetail}
+            onClickEmptySlot={(roomId, dayIdx, hour) =>
+              handleOpenBookingModal(roomId, dayIdx, hour)
+            }
+            onEditBooking={handleEditBooking}
+          />
+        )}
+      </main>
+
+      <AdminLoginModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+        onLogin={handleAdminLogin}
+      />
+
+      <BookingModal
+        isOpen={isBookingModalOpen}
+        initialState={bookingModalInit}
+        bookings={bookings}
+        currentAdmin={currentAdmin}
+        onClose={() => setIsBookingModalOpen(false)}
+        onSaveBooking={handleSaveBooking}
+        onDeleteBooking={handleDeleteBooking}
+      />
+    </div>
+  );
+}

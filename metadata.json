@@ -1,0 +1,6 @@
+{
+  "name": "MEETING ROOM BOOKING CAOI — CEVA Air Ocean Indonesia - Head Office Blugreen",
+  "description": "Meeting room schedule dashboard and booking system for CEVA Air Ocean Indonesia - Head Office Blugreen (WIB 08:00 AM – 05:00 PM).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,657 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Ruang Meeting &amp; Aksi — CEVA Meeting Room</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cb175f60fb47904d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ceva-navy': '#0A2351',
+        'ceva-blue': '#1D63B8',
+        'ceva-red': '#D91C24',
+        'on-ceva-red': '#FFFFFF',
+        'light-brown': '#C89F7B',
+        'light-brown-soft': '#F5ECE3',
+        'on-light-brown': '#3D2612',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#000E2F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A2351',
+        'light-on-primary-container': '#D9E2FF',
+        'light-secondary': '#125DB2',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6E3FF',
+        'light-on-secondary-container': '#003063',
+        'light-tertiary': '#B0121A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD6',
+        'light-on-tertiary-container': '#690007',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FD',
+        'light-on-background': '#1B1B1F',
+        'light-surface': '#FAF8FD',
+        'light-surface-dim': '#DBD9DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF2',
+        'light-surface-container-high': '#E9E7EC',
+        'light-surface-container-highest': '#E3E2E6',
+        'light-on-surface': '#1B1B1F',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#44464F',
+        'light-outline': '#757780',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#303034',
+        'light-inverse-on-surface': '#F2F0F5',
+        'light-inverse-primary': '#B1C6FD',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B1C6FD',
+        'dark-on-primary': '#182F5D',
+        'dark-primary-container': '#0A2351',
+        'dark-on-primary-container': '#D9E2FF',
+        'dark-secondary': '#A9C7FF',
+        'dark-on-secondary': '#003063',
+        'dark-secondary-container': '#0056AA',
+        'dark-on-secondary-container': '#D6E3FF',
+        'dark-tertiary': '#FFB4AC',
+        'dark-on-tertiary': '#690007',
+        'dark-tertiary-container': '#530004',
+        'dark-on-tertiary-container': '#FFDAD6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121317',
+        'dark-on-background': '#E3E2E6',
+        'dark-surface': '#121317',
+        'dark-surface-dim': '#121317',
+        'dark-surface-bright': '#38393D',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1F',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E3E2E6',
+        'dark-surface-variant': '#44464F',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#44464F',
+        'dark-inverse-surface': '#E3E2E6',
+        'dark-inverse-on-surface': '#303034',
+        'dark-inverse-primary': '#495D8E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="text-light-on-surface font-body min-h-screen flex flex-col" style="background-image: linear-gradient(to bottom right, rgba(214,227,255,0.75), rgba(245,236,227,0.88), rgba(255,218,214,0.65)), url(&#39;https://lh3.googleusercontent.com/aida/ALJJyrCpmQalT8VFEXkF5d6KJxD27d-XUDzM3Dii3-9fklQXrEwq08-dezvlRDHRsFafmNxRax0fAGoJQ8_hvSYTsxNol1SzMYoVgYpagg_d_k1VxB_AAjoLXYBVA7EbK4yzvMywf7vAGL2FLaSio4JUPVM09gMc8fNRHaDcEyWcK-370QgyD8780aPTPKh9vt_DcI_ENY2mTaeOBLSWZ9HK7QoRmE7qM53hnVRXYdDFwrHLEDB-BXk13NSJuG1G&#39;); background-size: cover; background-position: center; background-attachment: fixed;" data-stitch-original-style="92e3b12f44710298===../../images/ceva_bg_abstract.jpg">
+
+  <!-- Shared App Shell Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-ceva-navy to-ceva-blue text-light-on-primary shadow-md">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded bg-ceva-red flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-on-ceva-red text-[20px]">meeting_room</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg leading-tight tracking-tight">CEVA Meeting Room</span>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-primary-container">JKT Time (WIB) • 08:00–17:00</span>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Navigasi Utama" class="flex items-center gap-2">
+        <a href="../dashboard/DashboardJadwalRuangan.html" class="inline-flex items-center gap-2 px-4 py-2 rounded text-light-on-primary hover:bg-ceva-navy/50 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../kalender-booking/KalenderBookingMingguan.html" class="inline-flex items-center gap-2 px-4 py-2 rounded text-light-on-primary hover:bg-ceva-navy/50 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_view_week</span>
+          <span data-design-text-token="label-lg">Kalender Booking</span>
+        </a>
+      </nav>
+
+      <!-- Actions & Admin Status -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded bg-ceva-navy/80 text-light-on-primary font-mono text-mono-md tabular-nums">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+          <span>09:45 WIB</span>
+        </div>
+
+        <button id="btn-admin-auth" type="button" onclick="openAdminModal()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-light-on-primary/40 bg-ceva-navy/75 text-light-on-primary font-label text-label-md hover:bg-ceva-navy transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">admin_panel_settings</span>
+          <span id="admin-btn-label" data-design-text-token="label-md">Login Admin</span>
+        </button>
+
+        <button type="button" onclick="openQuickBookingModal()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-ceva-red text-on-ceva-red font-label text-label-lg shadow-sm hover:bg-light-tertiary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_add_on</span>
+          <span data-design-text-token="label-lg">Booking Ruangan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast Banner -->
+  <div id="detail-toast" class="hidden max-w-7xl w-full mx-auto px-6 pt-4">
+    <div role="status" class="flex items-center justify-between gap-4 px-4 py-3 rounded-md bg-success-container border border-success/30 text-on-success-container shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-success text-[20px]">mark_email_read</span>
+        <p id="detail-toast-text" class="font-body text-body-md font-medium"></p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;detail-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Tutup notifikasi" class="text-on-success-container hover:opacity-75">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
+
+    <!-- Back Navigation + Quick Room Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <a href="../dashboard/DashboardJadwalRuangan.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-ceva-navy font-label text-label-md hover:border-ceva-blue shadow-sm transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md">Kembali ke Dashboard</span>
+      </a>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="room-pill-switcher">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- CEVA Logistics Blended Hero Detail Card (Blue + Red + Light Brown Accent + Room Photo) -->
+    <section class="relative rounded-lg overflow-hidden shadow-md border border-light-brown/60 bg-ceva-navy text-light-on-primary">
+      <img id="hero-room-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrCbs9WNXKD5VddZj5EaqbRLndCwc9rSIvOQVd0WZaaC3crz5MWnH-3lShnnWvdIe65czT1Rp3jj5V88MQN3Aya_eJwO0vK5GTh2UCz8Yf1eQWdYvHjhNKo8DaXj3e_Zjqwk6ONkZSqO2GMaUnVxIGCF_kNzAjxgS5V-jopYAmctAT_l5Xc2P6Oq9LyB3v_hk8jQtxfO6LvOFwOxjm2qcB3Eoo8Y5zk2rlBW3Mo1wfzmSsSIDkc9hwSfTBbm9D2YwA" alt="Foto Ruang Meeting" class="absolute inset-0 w-full h-full object-cover opacity-35" data-stitch-original-src="f06ae6c0cf37ae86===../../images/room_boardroom_large.jpg">
+      <div class="relative z-10 bg-gradient-to-r from-ceva-navy/95 via-ceva-blue/85 to-ceva-red/80 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-brown-soft text-on-light-brown font-label text-label-sm shadow-sm">
+              <span class="material-symbols-outlined text-[15px]">corporate_fare</span>
+              <span>CEVA Logistics Meeting Space</span>
+            </span>
+            <span id="hero-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+              <span>Tersedia Sekarang</span>
+            </span>
+          </div>
+
+          <h1 id="hero-room-name" data-design-text-token="display-md" class="font-headline text-display-md text-light-on-primary">Jayawijaya</h1>
+
+          <div class="flex flex-wrap items-center gap-5 text-body-md text-light-on-primary">
+            <div class="inline-flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-light-brown">groups</span>
+              <span id="hero-room-cap" class="font-mono">24 pax</span>
+            </div>
+            <div class="inline-flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-light-brown">tv</span>
+              <span id="hero-room-fac">Interactive Projector, TV, Audio &amp; Visual</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Actions -->
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <button type="button" onclick="openQuickBookingModal()" data-component-id="button-hero" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-2 px-5 py-3 rounded bg-ceva-red text-on-ceva-red font-label text-label-lg shadow-md hover:bg-light-tertiary border border-light-on-primary/20 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_add_on</span>
+            <span data-design-text-token="label-lg">Booking Ruangan Ini</span>
+          </button>
+
+          <a id="hero-calendar-link" href="../kalender-booking/KalenderBookingMingguan.html?room=jayawijaya" class="inline-flex items-center gap-2 px-4 py-3 rounded bg-ceva-navy/85 text-light-on-primary font-label text-label-lg border border-light-on-primary/30 hover:bg-ceva-navy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_view_week</span>
+            <span data-design-text-token="label-lg">Kalender 1 Minggu</span>
+          </a>
+
+          <button id="hero-admin-action-btn" type="button" onclick="openAdminModal()" class="inline-flex items-center gap-2 px-4 py-3 rounded bg-light-brown-soft text-on-light-brown font-label text-label-lg hover:bg-light-brown hover:text-on-light-brown transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_calendar</span>
+            <span id="hero-admin-action-label" data-design-text-token="label-lg">Kelola (Admin)</span>
+          </button>
+        </div>
+      </div>
+      <div class="h-1.5 bg-gradient-to-r from-light-brown via-ceva-red to-ceva-navy"></div>
+    </section>
+
+    <!-- Two-Column Detail Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+      <!-- Left 2/3: Hourly Availability & Bookings Today (08:00 - 17:00 WIB) -->
+      <section class="lg:col-span-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <header class="px-6 py-4 bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ceva-navy">Jadwal &amp; Ketersediaan Hari Ini (WIB)</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Selasa, 1 Des 2026 • Klik slot kosong untuk booking langsung tanpa bentrok</p>
+          </div>
+          <span id="room-today-count" class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm tabular-nums">0 Booking</span>
+        </header>
+
+        <div id="hourly-timeline-list" class="divide-y divide-light-outline-variant/60">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Right 1/3: Room Specs (Light Brown Accent Card) & Weekly Preview -->
+      <aside class="flex flex-col gap-5">
+        <!-- Warm Light Brown Detail Card -->
+        <section class="bg-light-brown-soft border border-light-brown/70 rounded-md p-5 shadow-sm flex flex-col gap-4">
+          <header class="flex items-center gap-2.5 border-b border-light-brown/40 pb-3">
+            <span class="material-symbols-outlined text-on-light-brown text-[22px]">info</span>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-light-brown">Spesifikasi &amp; Aturan Ruang</h2>
+          </header>
+
+          <dl class="flex flex-col gap-3 text-body-md">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-on-light-brown font-medium">Kapasitas Maksimal</dt>
+              <dd id="spec-capacity" class="font-mono text-ceva-navy font-semibold">24 pax</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-on-light-brown font-medium">Jam Operasional</dt>
+              <dd class="font-mono text-ceva-navy font-semibold">08:00 – 17:00 WIB</dd>
+            </div>
+            <div class="flex flex-col gap-1">
+              <dt class="text-on-light-brown font-medium">Fasilitas Tersedia</dt>
+              <dd id="spec-facilities" class="text-on-light-brown bg-light-surface-container-lowest/80 px-3 py-2 rounded border border-light-brown/40">Interactive Projector, TV, Audio &amp; Visual</dd>
+            </div>
+          </dl>
+
+          <div class="pt-2 border-t border-light-brown/40 flex flex-col gap-2 text-body-sm text-on-light-brown">
+            <div class="flex items-start gap-2">
+              <span class="material-symbols-outlined text-ceva-red text-[18px] shrink-0">block</span>
+              <span>Anti-Bentrok: Slot terisi terkunci otomatis untuk pengguna umum.</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="material-symbols-outlined text-ceva-blue text-[18px] shrink-0">mail</span>
+              <span>Notifikasi email otomatis terkirim ke 3 Admin &amp; Requestor setelah submit.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weekly Summary for This Room -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-3">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-ceva-navy">Jadwal Minggu Ini</h2>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Sen – Min</span>
+          </header>
+          <div id="room-week-summary" class="flex flex-col gap-2">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Direct Booking Modal -->
+  <dialog id="booking-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-lg rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-xl p-0 backdrop:bg-ceva-navy/50">
+    <header class="flex items-start justify-between gap-4 px-6 py-4 bg-gradient-to-r from-ceva-navy to-ceva-blue text-light-on-primary">
+      <div>
+        <h2 id="booking-modal-title" data-design-text-token="title-lg" class="font-headline text-title-lg">Booking Ruang Meeting</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Otomatis mengirim notifikasi email ke Admin &amp; Requestor.</p>
+      </div>
+      <button type="button" onclick="closeBookingModal()" aria-label="Tutup dialog" class="p-1 rounded text-light-on-primary hover:bg-ceva-navy/40">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </header>
+    <form onsubmit="submitBooking(event)" class="p-6 flex flex-col gap-4">
+      <div id="conflict-alert" class="hidden px-3.5 py-2.5 rounded bg-light-error-container text-light-on-error-container font-body text-body-sm flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">error</span>
+        <span id="conflict-alert-msg">Jadwal bentrok!</span>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-ceva-navy">Jam Mulai (WIB)</span>
+          <select id="form-start-hour" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-body-md text-light-on-surface"></select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-ceva-navy">Jam Selesai (WIB)</span>
+          <select id="form-end-hour" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-body-md text-light-on-surface"></select>
+        </label>
+      </div>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-ceva-navy">Agenda Meeting</span>
+        <input id="form-title" type="text" required placeholder="Contoh: Review Operasional" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface">
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-ceva-navy">Nama Requestor</span>
+          <input id="form-requestor" type="text" required placeholder="Nama lengkap" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface">
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-ceva-navy">Email Requestor</span>
+          <input id="form-email" type="email" required placeholder="nama@cevalogistics.com" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface">
+        </label>
+      </div>
+      <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-end gap-3">
+        <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded bg-ceva-red text-on-ceva-red font-label text-label-lg hover:bg-light-tertiary">Submit Booking</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Admin Login Modal -->
+  <dialog id="admin-login-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-md rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-xl p-0 backdrop:bg-ceva-navy/50">
+    <header class="flex items-start justify-between gap-4 px-6 py-4 bg-gradient-to-r from-ceva-navy to-ceva-blue text-light-on-primary">
+      <div>
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">Login Admin (Khusus 3 Admin)</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Masuk untuk mengedit atau membatalkan jadwal booking.</p>
+      </div>
+      <button type="button" onclick="closeAdminModal()" aria-label="Tutup dialog" class="p-1 rounded text-light-on-primary hover:bg-ceva-navy/40">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </header>
+    <form onsubmit="handleAdminLogin(event)" class="p-6 flex flex-col gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-ceva-navy">Pilih Akun Admin</span>
+        <select id="admin-email-select" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface">
+          <option value="admin.facility@cevalogistics.com">Admin 1 — Facility Management</option>
+          <option value="admin.ga@cevalogistics.com">Admin 2 — General Affairs</option>
+          <option value="admin.it@cevalogistics.com">Admin 3 — IT Operations</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-ceva-navy">PIN / Password Admin</span>
+        <input id="admin-password-input" type="password" value="ceva2026" required class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface">
+        <span class="font-body text-body-sm text-light-on-surface-variant">Demo PIN: <span class="font-mono">ceva2026</span></span>
+      </label>
+      <div class="pt-2 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded bg-ceva-red text-on-ceva-red font-label text-label-lg">Masuk sebagai Admin</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script data-stitch-original-script="f06ae6c0cf37ae86===../../images/room_boardroom_large.jpg|||284aeab10b613829===../../images/room_combine_suite.jpg|||860fd6e54b0a8900===../../images/room_huddle_medium.jpg">
+    const ROOMS = [
+      { id: 'jayawijaya', name: 'Jayawijaya', capacity: '24 pax', facilities: 'Interactive Projector, TV, Audio & Visual' },
+      { id: 'agung', name: 'Agung', capacity: '5-6 Pax', facilities: 'TV' },
+      { id: 'rinjani', name: 'Rinjani', capacity: '5-6 Pax', facilities: 'TV' },
+      { id: 'semeru', name: 'Semeru', capacity: '4 Pax', facilities: 'N/A' },
+      { id: 'kerinci', name: 'Kerinci', capacity: '5-6 Pax', facilities: 'Smart TV' },
+      { id: 'krakatau', name: 'Krakatau', capacity: '5-6 Pax', facilities: 'Projector' },
+      { id: 'unit-c', name: 'Unit C', capacity: '7-10 Pax', facilities: 'Smart TV' },
+      { id: 'combine-agung-rinjani', name: 'Combine Agung & Rinjani', capacity: '10-12 pax', facilities: 'Smart TV & TV' },
+      { id: 'combine-kerinci-krakatau', name: 'Combine Kerinci & Krakatau', capacity: '12-15 pax', facilities: 'Smart TV & Projector' }
+    ];
+    const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+    const TODAY_DAY_INDEX = 1;
+
+    const DEFAULT_BOOKINGS = [
+      { id: 'b1', roomId: 'jayawijaya', dayIndex: 1, startHour: 9, endHour: 11, title: 'Weekly Operations Review', requestor: 'Rina Kusuma', email: 'rina.kusuma@cevalogistics.com' },
+      { id: 'b2', roomId: 'jayawijaya', dayIndex: 1, startHour: 14, endHour: 16, title: 'Q4 Freight Townhall', requestor: 'Hendra Wijaya', email: 'hendra.w@cevalogistics.com' },
+      { id: 'b3', roomId: 'agung', dayIndex: 1, startHour: 10, endHour: 12, title: 'Vendor Sync Logistics', requestor: 'Dimas Pratama', email: 'dimas.p@cevalogistics.com' },
+      { id: 'b4', roomId: 'kerinci', dayIndex: 1, startHour: 13, endHour: 14, title: '1-on-1 HR Onboarding', requestor: 'Sari Dewi', email: 'sari.dewi@cevalogistics.com' },
+      { id: 'b5', roomId: 'unit-c', dayIndex: 0, startHour: 9, endHour: 11, title: 'Monday Kickoff Supply Chain', requestor: 'Budi Santoso', email: 'budi.s@cevalogistics.com' },
+      { id: 'b6', roomId: 'combine-kerinci-krakatau', dayIndex: 2, startHour: 10, endHour: 12, title: 'Client Presentation — Automotive', requestor: 'Andi Gunawan', email: 'andi.g@cevalogistics.com' },
+      { id: 'b7', roomId: 'krakatau', dayIndex: 3, startHour: 14, endHour: 16, title: 'Warehouse KPI Alignment', requestor: 'Maya Putri', email: 'maya.p@cevalogistics.com' },
+      { id: 'b8', roomId: 'rinjani', dayIndex: 4, startHour: 9, endHour: 10, title: 'Finance Audit Prep', requestor: 'Taufik Hidayat', email: 'taufik.h@cevalogistics.com' }
+    ];
+
+    let bookings = DEFAULT_BOOKINGS;
+    let currentAdmin = null;
+    try {
+      const saved = localStorage.getItem('ceva_bookings_v1');
+      if (saved) bookings = JSON.parse(saved);
+      const savedAdmin = localStorage.getItem('ceva_admin_v1');
+      if (savedAdmin) currentAdmin = JSON.parse(savedAdmin);
+    } catch (e) {}
+
+    let selectedRoomId = 'jayawijaya';
+
+    function formatHour(h) { return (h < 10 ? '0' : '') + h + ':00'; }
+    function saveBookings() { try { localStorage.setItem('ceva_bookings_v1', JSON.stringify(bookings)); } catch (e) {} }
+
+    function updateAdminUI() {
+      const btnLabel = document.getElementById('admin-btn-label');
+      const heroBtn = document.getElementById('hero-admin-action-label');
+      if (currentAdmin) {
+        btnLabel.textContent = 'Admin: ' + currentAdmin.split('@')[0].replace('admin.', '').toUpperCase() + ' (Logout)';
+        heroBtn.textContent = 'Mode Admin Aktif';
+      } else {
+        btnLabel.textContent = 'Login Admin';
+        heroBtn.textContent = 'Kelola (Admin)';
+      }
+    }
+
+    function openAdminModal() {
+      if (currentAdmin) {
+        currentAdmin = null;
+        try { localStorage.removeItem('ceva_admin_v1'); } catch (e) {}
+        updateAdminUI();
+        renderDetail();
+        return;
+      }
+      document.getElementById('admin-login-modal').showModal();
+    }
+
+    function closeAdminModal() { document.getElementById('admin-login-modal').close(); }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email-select').value;
+      const pin = document.getElementById('admin-password-input').value;
+      if (pin === 'ceva2026') {
+        currentAdmin = email;
+        try { localStorage.setItem('ceva_admin_v1', JSON.stringify(email)); } catch (err) {}
+        closeAdminModal();
+        updateAdminUI();
+        renderDetail();
+      }
+    }
+
+    function selectRoom(id) {
+      selectedRoomId = id;
+      renderDetail();
+    }
+
+    function deleteBooking(id) {
+      if (!currentAdmin) return;
+      bookings = bookings.filter(b => b.id !== id);
+      saveBookings(bookings);
+      renderDetail();
+    }
+
+    function openQuickBookingModal(hour = 11) {
+      document.getElementById('conflict-alert').classList.add('hidden');
+      document.getElementById('form-start-hour').value = String(hour);
+      document.getElementById('form-end-hour').value = String(Math.min(hour + 1, 17));
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-requestor').value = '';
+      document.getElementById('form-email').value = '';
+      document.getElementById('booking-modal').showModal();
+    }
+
+    function closeBookingModal() { document.getElementById('booking-modal').close(); }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const startHour = parseInt(document.getElementById('form-start-hour').value, 10);
+      const endHour = parseInt(document.getElementById('form-end-hour').value, 10);
+      const title = document.getElementById('form-title').value.trim();
+      const requestor = document.getElementById('form-requestor').value.trim();
+      const email = document.getElementById('form-email').value.trim();
+      const alertBox = document.getElementById('conflict-alert');
+      const alertMsg = document.getElementById('conflict-alert-msg');
+
+      if (endHour <= startHour) {
+        alertMsg.textContent = 'Jam selesai harus lebih besar dari jam mulai.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const hasConflict = bookings.some(b => b.roomId === selectedRoomId && b.dayIndex === TODAY_DAY_INDEX && startHour < b.endHour && endHour > b.startHour);
+      if (hasConflict && !currentAdmin) {
+        alertMsg.textContent = 'Jadwal bentrok! Waktu tersebut sudah dibooking.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      bookings.push({ id: 'b_' + Date.now(), roomId: selectedRoomId, dayIndex: TODAY_DAY_INDEX, startHour, endHour, title, requestor, email });
+      saveBookings();
+      closeBookingModal();
+      renderDetail();
+
+      const roomName = ROOMS.find(r => r.id === selectedRoomId).name;
+      document.getElementById('detail-toast-text').textContent = `Booking ${roomName} (${formatHour(startHour)}–${formatHour(endHour)} WIB) berhasil! Email notifikasi dikirim ke 3 Admin & ${email}.`;
+      document.getElementById('detail-toast').classList.remove('hidden');
+    }
+
+    function renderDetail() {
+      const room = ROOMS.find(r => r.id === selectedRoomId);
+      document.getElementById('hero-room-name').textContent = room.name;
+      document.getElementById('hero-room-cap').textContent = room.capacity;
+      document.getElementById('hero-room-fac').textContent = room.facilities;
+      document.getElementById('spec-capacity').textContent = room.capacity;
+      document.getElementById('spec-facilities').textContent = room.facilities;
+      document.getElementById('hero-calendar-link').href = '../kalender-booking/KalenderBookingMingguan.html?room=' + room.id;
+      document.getElementById('hero-room-photo').src = room.id === 'jayawijaya'
+        ? 'https://lh3.googleusercontent.com/aida/ALJJyrCbs9WNXKD5VddZj5EaqbRLndCwc9rSIvOQVd0WZaaC3crz5MWnH-3lShnnWvdIe65czT1Rp3jj5V88MQN3Aya_eJwO0vK5GTh2UCz8Yf1eQWdYvHjhNKo8DaXj3e_Zjqwk6ONkZSqO2GMaUnVxIGCF_kNzAjxgS5V-jopYAmctAT_l5Xc2P6Oq9LyB3v_hk8jQtxfO6LvOFwOxjm2qcB3Eoo8Y5zk2rlBW3Mo1wfzmSsSIDkc9hwSfTBbm9D2YwA'
+        : (room.id.startsWith('combine-') ? 'https://lh3.googleusercontent.com/aida/ALJJyrASSTs6Kam-9VVAhnr9r4V_7PHUYenpG8EloTbBGhZ-Mrj8t6ayhrIJQcPcml2WJbSAR7b557YcI95o6ow-vfHE_d-nuW16BGUHsonNNDhAvYiWsc9B1DjSG__QOFAiyFzPz0oCF8IUFexxyBYjaPYKTOI5JKUsae3RHcBoppTkIkmoZX7teGH9LaFLv3zwo0ABvx1m5vYRLcCvdMIcn_zRis6YNnsbzKW6Mjp3RBSefbi9MvsAZ7A' : 'https://lh3.googleusercontent.com/aida/ALJJyrBKdEam-R6NdmBpJ1x3_D5SM7buT33u4-YLAVLoYTW8UcJQx326Axe3crQIYkv_Pyzvg9V3tqeiJQKFRSV32pxzp1o4T_EeeocebPKDy-pH3LIfdA3VRemHoFwwWllnqLHnzHRt9Uo2ZmM9FQV5Sdwf-DA6PPbj-j0ucw05JskQx-7Wmz7Cfi2fnavtOQBX8tWN0NKl4BMiGJvOf4VAoyhW8VfX8vjqp8CP0Gn2I1QNDnRb1aXZwyaaoOUwFrg');
+
+      // Room switcher pills
+      document.getElementById('room-pill-switcher').innerHTML = ROOMS.map(r => {
+        const active = r.id === selectedRoomId;
+        const cls = active
+          ? 'bg-ceva-navy text-light-on-primary border-ceva-navy'
+          : 'bg-light-surface-container-lowest text-ceva-navy border-light-outline-variant hover:border-ceva-blue';
+        return `<button type="button" onclick="selectRoom('${r.id}')" class="px-3 py-1.5 rounded-full border font-label text-label-sm whitespace-nowrap transition-colors ${cls}">${r.name}</button>`;
+      }).join('');
+
+      const todayBookings = bookings.filter(b => b.roomId === selectedRoomId && b.dayIndex === TODAY_DAY_INDEX);
+      document.getElementById('room-today-count').textContent = todayBookings.length + ' Booking';
+
+      const timeline = document.getElementById('hourly-timeline-list');
+      timeline.innerHTML = HOURS.map(hour => {
+        const b = todayBookings.find(item => hour >= item.startHour && hour < item.endHour);
+        if (b) {
+          const adminDel = currentAdmin
+            ? `<button type="button" onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm hover:bg-ceva-red hover:text-on-ceva-red">Hapus (Admin)</button>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container text-light-on-surface-variant font-label text-label-sm"><span class="material-symbols-outlined text-[14px]">lock</span>Terkunci</span>`;
+          return `
+            <div class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 bg-light-secondary-container/25">
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-mono-md text-ceva-navy font-semibold tabular-nums w-28">${formatHour(hour)} – ${formatHour(hour + 1)}</span>
+                <div>
+                  <p class="font-title text-title-md text-ceva-navy">${b.title}</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">${b.requestor} • ${b.email}</p>
+                </div>
+              </div>
+              ${adminDel}
+            </div>
+          `;
+        }
+        return `
+          <div class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-light-brown-soft/35 transition-colors">
+            <div class="flex items-center gap-4">
+              <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums w-28">${formatHour(hour)} – ${formatHour(hour + 1)}</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Tersedia</span>
+            </div>
+            <button type="button" onclick="openQuickBookingModal(${hour})" class="px-3.5 py-1.5 rounded bg-ceva-red text-on-ceva-red font-label text-label-sm hover:bg-light-tertiary transition-colors">
+              Booking Slot Ini
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Weekly summary for selected room
+      const weekList = bookings.filter(b => b.roomId === selectedRoomId).sort((a, b) => a.dayIndex - b.dayIndex || a.startHour - b.startHour);
+      const weekEl = document.getElementById('room-week-summary');
+      weekEl.innerHTML = weekList.length === 0
+        ? '<p class="text-body-sm text-light-on-surface-variant italic">Belum ada booking minggu ini.</p>'
+        : weekList.map(b => `
+          <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-ceva-navy truncate">${b.title}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">${DAYS[b.dayIndex]} • ${b.requestor}</p>
+            </div>
+            <span class="font-mono text-label-sm text-ceva-navy shrink-0 tabular-nums">${formatHour(b.startHour)}–${formatHour(b.endHour)}</span>
+          </div>
+        `).join('');
+    }
+
+    document.getElementById('form-start-hour').innerHTML = HOURS.map(h => `<option value="${h}">${formatHour(h)} WIB</option>`).join('');
+    document.getElementById('form-end-hour').innerHTML = HOURS.map(h => `<option value="${h + 1}">${formatHour(h + 1)} WIB</option>`).join('');
+    updateAdminUI();
+    renderDetail();
+  </script>
+
+
+</body></html>
