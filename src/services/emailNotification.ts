@@ -1,7 +1,6 @@
 import {
   ADMIN_NOTIFICATION_EMAILS,
-  DAY_DATES,
-  DAYS,
+  formatDisplayDate,
   formatHour,
   getRoomById,
 } from '../data/rooms';
@@ -48,10 +47,7 @@ export function buildBookingEmailDraft(
   adminEmail?: string | null
 ) {
   const room = getRoomById(booking.roomId);
-  const dayLabel = `${DAYS[booking.dayIndex] ?? ''}, ${DAY_DATES[booking.dayIndex] ?? ''}`.replace(
-    /^,\s*/,
-    ''
-  );
+  const dayLabel = formatDisplayDate(booking.date);
   const timeRange = `${formatHour(booking.startHour)} – ${formatHour(booking.endHour)} WIB`;
   const statusLabel = booking.status === 'approved' ? 'Approved' : 'Pending Approval';
 

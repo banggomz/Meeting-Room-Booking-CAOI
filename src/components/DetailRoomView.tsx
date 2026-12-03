@@ -1,12 +1,13 @@
 import {
   ADMIN_NOTIFICATION_EMAILS,
-  DAYS,
+  formatDayShort,
+  formatDisplayDate,
   formatHour,
+  formatShortDate,
   getRoomById,
   HOURS,
   isRoomBusyAtHour,
   ROOMS,
-  TODAY_DAY_INDEX,
 } from '../data/rooms';
 import type { Booking } from '../types';
 
@@ -15,6 +16,7 @@ interface DetailRoomViewProps {
   bookings: Booking[];
   currentAdmin: string | null;
   currentWibHour: number;
+  todayWibDate: string;
   toastMessage: string | null;
   toastMailto: string | null;
   onDismissToast: () => void;
@@ -33,6 +35,7 @@ export function DetailRoomView({
   bookings,
   currentAdmin,
   currentWibHour,
+  todayWibDate,
   toastMessage,
   toastMailto,
   onDismissToast,
@@ -47,12 +50,12 @@ export function DetailRoomView({
 }: DetailRoomViewProps) {
   const room = getRoomById(selectedRoomId);
   const todayBookings = bookings.filter(
-    (b) => b.roomId === room.id && b.dayIndex === TODAY_DAY_INDEX
+    (b) => b.roomId === room.id && b.date === todayWibDate
   );
-  const isBusyNow = isRoomBusyAtHour(bookings, room.id, TODAY_DAY_INDEX, currentWibHour);
-  const weekList = bookings
-    .filter((b) => b.roomId === room.id)
-    .sort((a, b) => a.dayIndex - b.dayIndex || a.startHour - b.startHour);
+  const isBusyNow = isRoomBusyAtHour(bookings, room.id, todayWibDate, currentWibHour);
+  const upcomingList = bookings
+    .filter((b) => b.roomId === room.id && b.date >= todayWibDate)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startHour - b.startHour);
 
   return (
     <div className="flex flex-col gap-6">
@@ -220,7 +223,7 @@ export function DetailRoomView({
                 Today&apos;s Schedule &amp; Availability (WIB)
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Tuesday, 1 Dec 2026 • Click an empty slot to book directly without conflicts
+                {formatDisplayDate(todayWibDate)} • Click an empty slot to book directly without conflicts
               </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm tabular-nums">
@@ -237,7 +240,7 @@ export function DetailRoomView({
                 ? bookings.find(
                     (item) =>
                       room.linkedRooms?.includes(item.roomId) &&
-                      item.dayIndex === TODAY_DAY_INDEX &&
+                      item.date === todayWibDate &&
                       hour >= item.startHour &&
                       hour < item.endHour
                   )
@@ -414,17 +417,17 @@ export function DetailRoomView({
 
           <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-3">
             <header className="flex items-center justify-between gap-2">
-              <h2 className="font-headline text-title-md text-ceva-navy">This Week&apos;s Schedule</h2>
-              <span className="font-mono text-label-sm text-light-on-surface-variant">Mon – Fri</span>
+              <h2 className="font-headline text-title-md text-ceva-navy">Upcoming Schedule</h2>
+              <span className="font-mono text-label-sm text-light-on-surface-variant">Up to 1 Yr</span>
             </header>
 
             <div className="flex flex-col gap-2">
-              {weekList.length === 0 ? (
+              {upcomingList.length === 0 ? (
                 <p className="text-body-sm text-light-on-surface-variant italic">
-                  No bookings scheduled this week.
+                  No upcoming bookings scheduled.
                 </p>
               ) : (
-                weekList.map((b) => (
+                upcomingList.map((b) => (
                   <div
                     key={b.id}
                     className="p-3 rounded bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between gap-2"
@@ -432,7 +435,7 @@ export function DetailRoomView({
                     <div className="min-w-0">
                       <p className="font-label text-label-md text-ceva-navy truncate">{b.title}</p>
                       <p className="font-body text-body-sm text-light-on-surface-variant">
-                        {DAYS[b.dayIndex]} • {b.requestor}
+                        {formatDayShort(b.date)}, {formatShortDate(b.date)} • {b.requestor}
                       </p>
                     </div>
                     <span className="font-mono text-label-sm text-ceva-navy shrink-0 tabular-nums">

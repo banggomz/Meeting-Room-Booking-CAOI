@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import {
-  DAY_DATES_SHORT,
-  DAYS,
+  addDays,
+  formatDayName,
+  formatDisplayDate,
   formatHour,
+  formatShortDate,
+  formatWeekRangeLabel,
+  getDefaultBookingDateStr,
+  getMaxBookingDateStr,
+  getMondayOfWeek,
   getRoomById,
+  getWeekDates,
   HOURS,
   ROOMS,
-  TODAY_DAY_INDEX,
 } from '../data/rooms';
 import type { Booking } from '../types';
 
@@ -14,13 +20,14 @@ interface WeeklyCalendarViewProps {
   bookings: Booking[];
   selectedRoomFilter: string;
   currentAdmin: string | null;
+  todayWibDate: string;
   toastMessage: string | null;
   toastMailto: string | null;
   onDismissToast: () => void;
   onChangeRoomFilter: (roomFilter: string) => void;
   onBackToDashboard: () => void;
   onOpenRoomDetail: (roomId: string) => void;
-  onClickEmptySlot: (roomId: string, dayIndex: number, hour: number) => void;
+  onClickEmptySlot: (roomId: string, dateStr: string, hour: number) => void;
   onEditBooking: (booking: Booking) => void;
 }
 
@@ -28,6 +35,7 @@ export function WeeklyCalendarView({
   bookings,
   selectedRoomFilter,
   currentAdmin,
+  todayWibDate,
   toastMessage,
   toastMailto,
   onDismissToast,
@@ -37,7 +45,17 @@ export function WeeklyCalendarView({
   onClickEmptySlot,
   onEditBooking,
 }: WeeklyCalendarViewProps) {
+  const defaultWeekMonday = getMondayOfWeek(getDefaultBookingDateStr(todayWibDate));
+  const maxBookingDate = getMaxBookingDateStr(todayWibDate);
+  const maxWeekMonday = getMondayOfWeek(maxBookingDate);
+
+  const [weekMonday, setWeekMonday] = useState<string>(defaultWeekMonday);
   const [inspectingBooking, setInspectingBooking] = useState<Booking | null>(null);
+
+  const weekDates = getWeekDates(weekMonday);
+  const weekRangeLabel = formatWeekRangeLabel(weekMonday);
+  const isAtCurrentWeek = weekMonday === defaultWeekMonday;
+  const canGoNextWeek = addDays(weekMonday, 7) <= maxWeekMonday;
 
   const activeRoom = selectedRoomFilter === 'all' ? null : getRoomById(selectedRoomFilter);
   const filteredBookings =
@@ -49,6 +67,11 @@ export function WeeklyCalendarView({
         });
 
   const targetBookingRoomId = selectedRoomFilter === 'all' ? ROOMS[0].id : selectedRoomFilter;
+  const createBookingDate = weekDates.includes(todayWibDate)
+    ? todayWibDate
+    : weekMonday < todayWibDate
+      ? getDefaultBookingDateStr(todayWibDate)
+      : weekMonday;
 
   return (
     <div className="flex flex-col gap-6">
@@ -109,7 +132,7 @@ export function WeeklyCalendarView({
               Weekly Booking Calendar (WIB)
             </h1>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              30 Nov – 4 Dec 2026 (Mon–Fri) • Click an empty 30-min slot to book directly
+              {weekRangeLabel} (Mon–Fri) • Click an empty 30-min slot to book directly (up to 1 year ahead)
             </p>
           </div>
         </div>
@@ -130,7 +153,7 @@ export function WeeklyCalendarView({
 
           <button
             type="button"
-            onClick={() => onClickEmptySlot(targetBookingRoomId, TODAY_DAY_INDEX, 11)}
+            onClick={() => onClickEmptySlot(targetBookingRoomId, createBookingDate, 11)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded bg-ceva-red text-on-ceva-red font-label text-label-md hover:bg-light-tertiary shadow-sm transition-colors whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -141,33 +164,91 @@ export function WeeklyCalendarView({
         </div>
       </div>
 
-      {/* Room Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          type="button"
-          onClick={() => onChangeRoomFilter('all')}
-          className={`px-3.5 py-1.5 rounded-full border font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
-            selectedRoomFilter === 'all'
-              ? 'bg-ceva-navy text-light-on-primary border-ceva-navy'
-              : 'bg-light-surface-container-lowest text-ceva-navy border-light-outline-variant hover:border-ceva-blue'
-          }`}
-        >
-          All Rooms (9)
-        </button>
-        {ROOMS.map((room) => (
+      {/* Week Navigation Bar (< Previous Week / Date Range / > Next Week) + Room Filter Pills */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-4 py-2.5 shadow-sm">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setWeekMonday((prev) => addDays(prev, -7))}
+              aria-label="Previous week"
+              title="Previous Week"
+              className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-ceva-navy hover:border-ceva-blue hover:bg-light-secondary-container/40 transition-colors font-bold text-base"
+            >
+              &lt;
+            </button>
+
+            <div className="px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant/70 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-ceva-blue" aria-hidden="true">
+                date_range
+              </span>
+              <span className="font-headline text-title-md text-ceva-navy tabular-nums whitespace-nowrap">
+                {weekRangeLabel}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              disabled={!canGoNextWeek}
+              onClick={() => setWeekMonday((prev) => addDays(prev, 7))}
+              aria-label="Next week"
+              title="Next Week"
+              className={`inline-flex items-center justify-center w-9 h-9 rounded border font-bold text-base transition-colors ${
+                canGoNextWeek
+                  ? 'border-light-outline-variant bg-light-surface-container-low text-ceva-navy hover:border-ceva-blue hover:bg-light-secondary-container/40'
+                  : 'border-light-outline-variant/50 bg-light-surface-container text-light-on-surface-variant/40 cursor-not-allowed'
+              }`}
+            >
+              &gt;
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {!isAtCurrentWeek && (
+              <button
+                type="button"
+                onClick={() => setWeekMonday(defaultWeekMonday)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-ceva-blue/40 bg-light-secondary-container/40 text-ceva-navy font-label text-label-sm hover:bg-light-secondary-container transition-colors whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  today
+                </span>
+                <span>Current Week</span>
+              </button>
+            )}
+            <span className="font-mono text-body-sm text-light-on-surface-variant">
+              Bookable up to {formatShortDate(maxBookingDate)} {maxBookingDate.slice(0, 4)}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <button
-            key={room.id}
             type="button"
-            onClick={() => onChangeRoomFilter(room.id)}
+            onClick={() => onChangeRoomFilter('all')}
             className={`px-3.5 py-1.5 rounded-full border font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
-              selectedRoomFilter === room.id
+              selectedRoomFilter === 'all'
                 ? 'bg-ceva-navy text-light-on-primary border-ceva-navy'
                 : 'bg-light-surface-container-lowest text-ceva-navy border-light-outline-variant hover:border-ceva-blue'
             }`}
           >
-            {room.name}
+            All Rooms (9)
           </button>
-        ))}
+          {ROOMS.map((room) => (
+            <button
+              key={room.id}
+              type="button"
+              onClick={() => onChangeRoomFilter(room.id)}
+              className={`px-3.5 py-1.5 rounded-full border font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
+                selectedRoomFilter === room.id
+                  ? 'bg-ceva-navy text-light-on-primary border-ceva-navy'
+                  : 'bg-light-surface-container-lowest text-ceva-navy border-light-outline-variant hover:border-ceva-blue'
+              }`}
+            >
+              {room.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Outlook-Style 5-Day Half-Hour Matrix (Mon-Fri) */}
@@ -178,22 +259,22 @@ export function WeeklyCalendarView({
             <div className="py-3 px-3 font-mono text-label-sm text-light-on-surface-variant border-r border-light-outline-variant/60 flex items-center justify-center">
               WIB
             </div>
-            {DAYS.map((day, dayIdx) => {
-              const isToday = dayIdx === TODAY_DAY_INDEX;
+            {weekDates.map((dateStr) => {
+              const isToday = dateStr === todayWibDate;
               return (
                 <div
-                  key={day}
+                  key={dateStr}
                   className={`py-2.5 px-3 border-r last:border-r-0 border-light-outline-variant/60 flex flex-col items-center ${
                     isToday ? 'bg-ceva-navy text-light-on-primary' : 'text-ceva-navy'
                   }`}
                 >
-                  <span className="font-headline text-label-md">{day}</span>
+                  <span className="font-headline text-label-md">{formatDayName(dateStr)}</span>
                   <span
                     className={`font-mono text-body-sm ${
                       isToday ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'
                     }`}
                   >
-                    {DAY_DATES_SHORT[dayIdx]}
+                    {formatShortDate(dateStr)}
                   </span>
                 </div>
               );
@@ -211,31 +292,38 @@ export function WeeklyCalendarView({
                   {formatHour(hour)}
                 </div>
 
-                {DAYS.map((_, dayIdx) => {
+                {weekDates.map((dateStr) => {
                   const slotBookings = filteredBookings.filter(
-                    (b) => b.dayIndex === dayIdx && hour >= b.startHour && hour < b.endHour
+                    (b) => b.date === dateStr && hour >= b.startHour && hour < b.endHour
                   );
-                  const isToday = dayIdx === TODAY_DAY_INDEX;
+                  const isToday = dateStr === todayWibDate;
+                  const isBookableDate = dateStr >= todayWibDate && dateStr <= maxBookingDate;
 
                   return (
                     <div
-                      key={dayIdx}
+                      key={dateStr}
                       className={`p-1.5 border-r last:border-r-0 border-light-outline-variant/50 flex flex-col gap-1 transition-colors ${
                         isToday ? 'bg-light-secondary-container/10' : ''
-                      } ${slotBookings.length === 0 ? 'hover:bg-light-brown-soft/35 cursor-pointer group' : ''}`}
+                      } ${
+                        slotBookings.length === 0 && isBookableDate
+                          ? 'hover:bg-light-brown-soft/35 cursor-pointer group'
+                          : ''
+                      }`}
                       onClick={() => {
-                        if (slotBookings.length === 0) {
-                          onClickEmptySlot(targetBookingRoomId, dayIdx, hour);
+                        if (slotBookings.length === 0 && isBookableDate) {
+                          onClickEmptySlot(targetBookingRoomId, dateStr, hour);
                         }
                       }}
                     >
                       {slotBookings.length === 0 ? (
-                        <div className="flex-1 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-ceva-red/10 text-ceva-red font-label text-body-sm">
-                            <span className="material-symbols-outlined text-[14px]">add</span>
-                            Book
-                          </span>
-                        </div>
+                        isBookableDate ? (
+                          <div className="flex-1 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-ceva-red/10 text-ceva-red font-label text-body-sm">
+                              <span className="material-symbols-outlined text-[14px]">add</span>
+                              Book
+                            </span>
+                          </div>
+                        ) : null
                       ) : (
                         slotBookings.map((b) => {
                           const bRoom = getRoomById(b.roomId);
@@ -297,8 +385,7 @@ export function WeeklyCalendarView({
               <div>
                 <h2 className="font-headline text-title-lg">Booking Details</h2>
                 <p className="font-body text-body-sm text-light-on-primary-container">
-                  {getRoomById(inspectingBooking.roomId).name} • {DAYS[inspectingBooking.dayIndex]},{' '}
-                  {DAY_DATES_SHORT[inspectingBooking.dayIndex]} 2026
+                  {getRoomById(inspectingBooking.roomId).name} • {formatDisplayDate(inspectingBooking.date)}
                 </p>
               </div>
               <button

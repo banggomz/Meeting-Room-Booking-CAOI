@@ -1,21 +1,25 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   ADMIN_NOTIFICATION_EMAILS,
-  DAY_DATES,
-  DAYS,
   END_HOURS,
   findConflictingBooking,
+  formatDisplayDate,
   formatHour,
+  formatShortDate,
+  getDefaultBookingDateStr,
+  getMaxBookingDateStr,
   getRoomById,
+  getTodayWibDateStr,
   HOURS,
+  isValidDateStr,
+  isWeekday,
   ROOMS,
-  TODAY_DAY_INDEX,
 } from '../data/rooms';
 import type { Booking, BookingStatus } from '../types';
 
 export interface BookingModalInitialState {
   roomId?: string;
-  dayIndex?: number;
+  date?: string;
   startHour?: number;
   endHour?: number;
   editingBooking?: Booking | null;
@@ -40,10 +44,13 @@ export function BookingModal({
   onSaveBooking,
   onDeleteBooking,
 }: BookingModalProps) {
+  const todayWib = getTodayWibDateStr();
+  const maxDateStr = getMaxBookingDateStr(todayWib);
+
   const [roomId, setRoomId] = useState(ROOMS[0].id);
-  const [dayIndex, setDayIndex] = useState(TODAY_DAY_INDEX);
+  const [date, setDate] = useState(() => getDefaultBookingDateStr(todayWib));
   const [startHour, setStartHour] = useState(11);
-  const [endHour, setEndHour] = useState(12);
+  const [endHour, setEndHour] = useState(11.5);
   const [title, setTitle] = useState('');
   const [requestor, setRequestor] = useState('');
   const [email, setEmail] = useState('');
@@ -55,7 +62,7 @@ export function BookingModal({
     const editing = initialState.editingBooking;
     if (editing) {
       setRoomId(editing.roomId);
-      setDayIndex(editing.dayIndex);
+      setDate(editing.date);
       setStartHour(editing.startHour);
       setEndHour(editing.endHour);
       setTitle(editing.title);
@@ -65,7 +72,7 @@ export function BookingModal({
     } else {
       const sHour = initialState.startHour ?? 11;
       setRoomId(initialState.roomId ?? ROOMS[0].id);
-      setDayIndex(initialState.dayIndex ?? TODAY_DAY_INDEX);
+      setDate(initialState.date ?? getDefaultBookingDateStr(todayWib));
       setStartHour(sHour);
       setEndHour(initialState.endHour ?? Math.min(sHour + 0.5, 17));
       setTitle('');
@@ -74,7 +81,7 @@ export function BookingModal({
       setStatus(currentAdmin ? 'approved' : 'pending');
     }
     setErrorMsg('');
-  }, [isOpen, initialState, currentAdmin]);
+  }, [isOpen, initialState, currentAdmin, todayWib]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -89,9 +96,25 @@ export function BookingModal({
 
   const isEditing = Boolean(initialState.editingBooking);
   const selectedRoom = getRoomById(roomId);
+  const minSelectableDate =
+    isEditing && initialState.editingBooking && initialState.editingBooking.date < todayWib
+      ? initialState.editingBooking.date
+      : todayWib;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!isValidDateStr(date)) {
+      setErrorMsg('Please select a valid booking date.');
+      return;
+    }
+    if (!isWeekday(date)) {
+      setErrorMsg('Operating days are Monday to Friday only. Please choose a weekday.');
+      return;
+    }
+    if (date < minSelectableDate || date > maxDateStr) {
+      setErrorMsg(`Booking date must be between today and ${formatDisplayDate(maxDateStr)} (1 year ahead).`);
+      return;
+    }
     if (endHour <= startHour) {
       setErrorMsg('End time must be later than start time.');
       return;
@@ -100,7 +123,7 @@ export function BookingModal({
     const conflict = findConflictingBooking(
       bookings,
       roomId,
-      dayIndex,
+      date,
       startHour,
       endHour,
       initialState.editingBooking?.id
@@ -109,9 +132,11 @@ export function BookingModal({
     if (conflict) {
       const conflictRoom = getRoomById(conflict.roomId);
       setErrorMsg(
-        `Schedule conflict! ${conflictRoom.name} is already booked for "${conflict.title}" (${formatHour(
-          conflict.startHour
-        )} – ${formatHour(conflict.endHour)} WIB).`
+        `Schedule conflict! ${conflictRoom.name} is already booked on ${formatShortDate(
+          conflict.date
+        )} for "${conflict.title}" (${formatHour(conflict.startHour)} – ${formatHour(
+          conflict.endHour
+        )} WIB).`
       );
       return;
     }
@@ -119,7 +144,7 @@ export function BookingModal({
     onSaveBooking(
       {
         roomId,
-        dayIndex,
+        date,
         startHour,
         endHour,
         title: title.trim(),
@@ -190,21 +215,34 @@ export function BookingModal({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-ceva-navy">Day &amp; Date</span>
-              <select
-                value={dayIndex}
+              <span className="font-label text-label-md text-ceva-navy">Booking Date (Mon–Fri, up to 1 yr)</span>
+              <input
+                type="date"
+                value={date}
+                min={minSelectableDate}
+                max={maxDateStr}
+                required
                 onChange={(e) => {
-                  setDayIndex(Number(e.target.value));
-                  setErrorMsg('');
+                  const nextDate = e.target.value;
+                  setDate(nextDate);
+                  if (nextDate && !isWeekday(nextDate)) {
+                    setErrorMsg('Operating days are Monday to Friday only. Please choose a weekday.');
+                  } else {
+                    setErrorMsg('');
+                  }
                 }}
-                className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20 outline-none"
-              >
-                {DAYS.map((day, idx) => (
-                  <option key={day} value={idx}>
-                    {day}, {DAY_DATES[idx]}
-                  </option>
-                ))}
-              </select>
+                className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20 outline-none"
+              />
+              {isValidDateStr(date) && (
+                <span
+                  className={`font-body text-body-sm ${
+                    isWeekday(date) ? 'text-light-on-surface-variant' : 'text-light-error font-medium'
+                  }`}
+                >
+                  {formatDisplayDate(date)}
+                  {!isWeekday(date) ? ' (Weekend — Mon–Fri only)' : ''}
+                </span>
+              )}
             </label>
           </div>
 

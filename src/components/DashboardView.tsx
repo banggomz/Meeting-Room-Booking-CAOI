@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import {
-  DAY_SHORT,
+  formatDayShort,
+  formatDisplayDate,
   formatHour,
+  formatShortDate,
+  getDefaultBookingDateStr,
+  getMondayOfWeek,
   getRoomById,
+  getWeekDates,
   isRoomBusyAtHour,
   ROOMS,
   STITCH_IMAGES,
-  TODAY_DAY_INDEX,
 } from '../data/rooms';
 import type { Booking, DashboardTab } from '../types';
 import { RoomImage } from './RoomImage';
@@ -15,6 +19,7 @@ interface DashboardViewProps {
   bookings: Booking[];
   currentAdmin: string | null;
   currentWibHour: number;
+  todayWibDate: string;
   onOpenRoomDetail: (roomId: string) => void;
   onOpenWeeklyCalendar: (roomId?: string) => void;
   onApproveBooking: (id: string) => void;
@@ -26,6 +31,7 @@ export function DashboardView({
   bookings,
   currentAdmin,
   currentWibHour,
+  todayWibDate,
   onOpenRoomDetail,
   onOpenWeeklyCalendar,
   onApproveBooking,
@@ -34,12 +40,17 @@ export function DashboardView({
 }: DashboardViewProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>('today');
 
+  const activeWeekMonday = getMondayOfWeek(getDefaultBookingDateStr(todayWibDate));
+  const currentWeekDates = getWeekDates(activeWeekMonday);
+
   const todayBookings = bookings
-    .filter((b) => b.dayIndex === TODAY_DAY_INDEX)
+    .filter((b) => b.date === todayWibDate)
     .sort((a, b) => a.startHour - b.startHour);
 
+  const thisWeekBookings = bookings.filter((b) => currentWeekDates.includes(b.date));
+
   const busyRoomCount = ROOMS.filter((room) =>
-    isRoomBusyAtHour(bookings, room.id, TODAY_DAY_INDEX, currentWibHour)
+    isRoomBusyAtHour(bookings, room.id, todayWibDate, currentWibHour)
   ).length;
   const availableCount = ROOMS.length - busyRoomCount;
 
@@ -141,8 +152,8 @@ export function DashboardView({
             </span>
           </header>
           <div>
-            <p className="font-headline text-headline-lg text-ceva-navy tabular-nums">{bookings.length}</p>
-            <p className="font-body text-body-sm text-light-on-surface-variant">Monday – Friday (WIB)</p>
+            <p className="font-headline text-headline-lg text-ceva-navy tabular-nums">{thisWeekBookings.length}</p>
+            <p className="font-body text-body-sm text-light-on-surface-variant">This week (Mon–Fri WIB)</p>
           </div>
         </article>
 
@@ -165,13 +176,15 @@ export function DashboardView({
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-headline text-headline-md text-ceva-navy">Today&apos;s Meeting Room Status</h2>
-            <span className="font-mono text-label-md text-light-on-surface-variant">Tuesday, 1 Dec 2026</span>
+            <span className="font-mono text-label-md text-light-on-surface-variant">
+              {formatDisplayDate(todayWibDate)}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
             {ROOMS.map((room) => {
               const roomToday = todayBookings.filter((b) => b.roomId === room.id);
-              const isBusyNow = isRoomBusyAtHour(bookings, room.id, TODAY_DAY_INDEX, currentWibHour);
+              const isBusyNow = isRoomBusyAtHour(bookings, room.id, todayWibDate, currentWibHour);
 
               return (
                 <article
@@ -276,14 +289,17 @@ export function DashboardView({
               <thead>
                 <tr className="bg-light-surface-container-low border-b border-light-outline-variant">
                   <th className="py-3 px-4 font-label text-label-md text-ceva-navy">Meeting Room</th>
-                  {DAY_SHORT.map((day, idx) => (
+                  {currentWeekDates.map((dateStr) => (
                     <th
-                      key={day}
+                      key={dateStr}
                       className={`py-3 px-3 font-label text-label-md text-ceva-navy ${
-                        idx === TODAY_DAY_INDEX ? 'bg-light-secondary-container/40' : ''
+                        dateStr === todayWibDate ? 'bg-light-secondary-container/40' : ''
                       }`}
                     >
-                      {day}
+                      <div>{formatDayShort(dateStr)}</div>
+                      <div className="font-mono text-[11px] font-normal text-light-on-surface-variant">
+                        {formatShortDate(dateStr)}
+                      </div>
                     </th>
                   ))}
                 </tr>
@@ -303,12 +319,12 @@ export function DashboardView({
                         <div className="font-mono text-body-sm text-light-on-surface-variant">{room.capacity}</div>
                       </button>
                     </td>
-                    {[0, 1, 2, 3, 4].map((dayIdx) => {
-                      const dayItems = bookings.filter((b) => b.roomId === room.id && b.dayIndex === dayIdx);
+                    {currentWeekDates.map((dateStr) => {
+                      const dayItems = bookings.filter((b) => b.roomId === room.id && b.date === dateStr);
                       return (
                         <td
-                          key={dayIdx}
-                          className={`py-3 px-3 ${dayIdx === TODAY_DAY_INDEX ? 'bg-light-secondary-container/20' : ''}`}
+                          key={dateStr}
+                          className={`py-3 px-3 ${dateStr === todayWibDate ? 'bg-light-secondary-container/20' : ''}`}
                         >
                           {dayItems.length === 0 ? (
                             <span className="text-body-sm text-light-on-surface-variant">—</span>

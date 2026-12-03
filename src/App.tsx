@@ -7,13 +7,16 @@ import { Header } from './components/Header';
 import { WeeklyCalendarView } from './components/WeeklyCalendarView';
 import {
   ADMIN_NOTIFICATION_EMAILS,
-  DAYS,
   DEFAULT_BOOKINGS,
   formatHour,
+  getDefaultBookingDateStr,
   getRoomById,
+  getTodayWibDateStr,
+  isValidDateStr,
+  isWeekday,
+  migrateLegacyDayIndexToDate,
   ROOMS,
   STITCH_IMAGES,
-  TODAY_DAY_INDEX,
 } from './data/rooms';
 import {
   buildBookingEmailDraft,
@@ -33,9 +36,25 @@ function loadInitialBookings(): Booking[] {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (b: Booking) => typeof b.dayIndex === 'number' && b.dayIndex >= 0 && b.dayIndex < DAYS.length
-        );
+        return parsed.reduce<Booking[]>((acc, raw: Record<string, unknown>) => {
+          const migratedDate = isValidDateStr(raw?.date)
+            ? raw.date
+            : migrateLegacyDayIndexToDate(raw?.dayIndex);
+          if (migratedDate && isWeekday(migratedDate) && typeof raw?.roomId === 'string') {
+            acc.push({
+              id: String(raw.id ?? `b_${Date.now()}`),
+              roomId: raw.roomId,
+              date: migratedDate,
+              startHour: Number(raw.startHour),
+              endHour: Number(raw.endHour),
+              title: String(raw.title ?? ''),
+              requestor: String(raw.requestor ?? ''),
+              email: String(raw.email ?? ''),
+              status: raw.status === 'approved' ? 'approved' : 'pending',
+            });
+          }
+          return acc;
+        }, []);
       }
     }
   } catch {
@@ -81,6 +100,7 @@ export default function App() {
   const [selectedRoomId, setSelectedRoomId] = useState<string>(ROOMS[0].id);
   const [calendarRoomFilter, setCalendarRoomFilter] = useState<string>('all');
   const [currentWibHour, setCurrentWibHour] = useState<number>(getCurrentWibHour);
+  const [todayWibDate, setTodayWibDate] = useState<string>(getTodayWibDateStr);
 
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
@@ -99,6 +119,7 @@ export default function App() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setCurrentWibHour(getCurrentWibHour());
+      setTodayWibDate(getTodayWibDateStr());
     }, 60000);
     return () => window.clearInterval(timer);
   }, []);
@@ -157,10 +178,10 @@ export default function App() {
     showToast(`Admin Mode active (${email}).`);
   };
 
-  const handleOpenBookingModal = (roomId?: string, dayIndex?: number, startHour?: number) => {
+  const handleOpenBookingModal = (roomId?: string, dateStr?: string, startHour?: number) => {
     setBookingModalInit({
       roomId: roomId ?? (activeView === 'detail' ? selectedRoomId : ROOMS[0].id),
-      dayIndex: dayIndex ?? TODAY_DAY_INDEX,
+      date: dateStr ?? getDefaultBookingDateStr(todayWibDate),
       startHour: startHour ?? 11,
       editingBooking: null,
     });
@@ -321,6 +342,7 @@ export default function App() {
             bookings={bookings}
             currentAdmin={currentAdmin}
             currentWibHour={currentWibHour}
+            todayWibDate={todayWibDate}
             onOpenRoomDetail={handleOpenRoomDetail}
             onOpenWeeklyCalendar={handleOpenWeeklyCalendar}
             onApproveBooking={handleApproveBooking}
@@ -335,6 +357,7 @@ export default function App() {
             bookings={bookings}
             currentAdmin={currentAdmin}
             currentWibHour={currentWibHour}
+            todayWibDate={todayWibDate}
             toastMessage={toastMessage}
             toastMailto={toastMailto}
             onDismissToast={dismissToast}
@@ -342,7 +365,7 @@ export default function App() {
             onBackToDashboard={() => handleNavigate('dashboard')}
             onOpenCalendarForRoom={(roomId) => handleOpenWeeklyCalendar(roomId)}
             onOpenQuickBooking={(roomId, hour) =>
-              handleOpenBookingModal(roomId, TODAY_DAY_INDEX, hour)
+              handleOpenBookingModal(roomId, getDefaultBookingDateStr(todayWibDate), hour)
             }
             onOpenAdminModal={handleAdminActionClick}
             onApproveBooking={handleApproveBooking}
@@ -356,14 +379,15 @@ export default function App() {
             bookings={bookings}
             selectedRoomFilter={calendarRoomFilter}
             currentAdmin={currentAdmin}
+            todayWibDate={todayWibDate}
             toastMessage={toastMessage}
             toastMailto={toastMailto}
             onDismissToast={dismissToast}
             onChangeRoomFilter={(filter) => setCalendarRoomFilter(filter)}
             onBackToDashboard={() => handleNavigate('dashboard')}
             onOpenRoomDetail={handleOpenRoomDetail}
-            onClickEmptySlot={(roomId, dayIdx, hour) =>
-              handleOpenBookingModal(roomId, dayIdx, hour)
+            onClickEmptySlot={(roomId, dateStr, hour) =>
+              handleOpenBookingModal(roomId, dateStr, hour)
             }
             onEditBooking={handleEditBooking}
           />

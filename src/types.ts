@@ -16,7 +16,7 @@ export interface Room {
 export interface Booking {
   id: string;
   roomId: string;
-  dayIndex: number; // 0 = Monday ... 4 = Friday
+  date: string; // YYYY-MM-DD (Monday - Friday)
   startHour: number; // 8 .. 16.5 (30-min increments)
   endHour: number; // 8.5 .. 17 (30-min increments)
   title: string;
