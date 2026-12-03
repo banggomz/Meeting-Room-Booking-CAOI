@@ -63,7 +63,7 @@ export function DashboardView({
           alt="CEVA Air Ocean Indonesia Meeting Room"
           className="absolute inset-0 w-full h-full object-cover opacity-35"
         />
-        <div className="relative z-10 bg-gradient-to-r from-ceva-navy/95 via-ceva-navy/80 to-ceva-blue/70 p-6 md:p-8 flex flex-col md:flex-row md:items-stretch justify-between gap-6">
+        <div className="relative z-10 bg-gradient-to-r from-ceva-navy/95 via-ceva-navy/80 to-ceva-blue/70 p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col gap-2 max-w-3xl">
             <h1 className="font-headline text-3xl sm:text-4xl font-extrabold tracking-tight text-white uppercase">
               MEETING ROOM BOOKING CAOI
@@ -79,13 +79,7 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="flex flex-row md:flex-col justify-between items-center md:items-end gap-4 shrink-0">
-            <img
-              src={`${import.meta.env.BASE_URL}assets/aistudio/CEVA_WhiteRed_33a480fb.png`}
-              alt="CEVA Logistics"
-              className="h-14 sm:h-16 md:h-20 w-auto object-contain select-none"
-            />
-
+          <div className="flex items-center shrink-0">
             <div className="inline-flex rounded border border-light-on-primary/30 bg-ceva-navy/85 p-1">
               <button
                 type="button"
