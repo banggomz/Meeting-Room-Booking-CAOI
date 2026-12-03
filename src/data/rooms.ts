@@ -204,6 +204,23 @@ export function getWeekDates(mondayStr: string): string[] {
   return [0, 1, 2, 3, 4].map((offset) => addDays(mondayStr, offset));
 }
 
+export function getWeekdayRange(startDateStr: string, endDateStr: string): string[] {
+  if (!isValidDateStr(startDateStr) || !isValidDateStr(endDateStr) || endDateStr < startDateStr) {
+    return [];
+  }
+  const result: string[] = [];
+  let cursor = startDateStr;
+  let guard = 0;
+  while (cursor <= endDateStr && guard < 400) {
+    if (isWeekday(cursor)) {
+      result.push(cursor);
+    }
+    cursor = addDays(cursor, 1);
+    guard += 1;
+  }
+  return result;
+}
+
 export function formatDayName(dateStr: string): string {
   if (!isValidDateStr(dateStr)) return '';
   return WEEKDAY_NAMES[parseDateStr(dateStr).getUTCDay()];

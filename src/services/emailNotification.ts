@@ -44,10 +44,11 @@ function triggerMailtoLink(mailtoUrl: string) {
 export function buildBookingEmailDraft(
   event: BookingEmailEvent,
   booking: Booking,
-  adminEmail?: string | null
+  adminEmail?: string | null,
+  customDayLabel?: string
 ) {
   const room = getRoomById(booking.roomId);
-  const dayLabel = formatDisplayDate(booking.date);
+  const dayLabel = customDayLabel ?? formatDisplayDate(booking.date);
   const timeRange = `${formatHour(booking.startHour)} – ${formatHour(booking.endHour)} WIB`;
   const statusLabel =
     booking.status === 'approved'
@@ -119,9 +120,10 @@ export function buildBookingEmailDraft(
 export async function sendBookingEmailNotification(
   event: BookingEmailEvent,
   booking: Booking,
-  adminEmail?: string | null
+  adminEmail?: string | null,
+  customDayLabel?: string
 ): Promise<EmailSendResult> {
-  const draft = buildBookingEmailDraft(event, booking, adminEmail);
+  const draft = buildBookingEmailDraft(event, booking, adminEmail, customDayLabel);
   const config = getEmailJsConfig();
 
   if (!config.enabled) {

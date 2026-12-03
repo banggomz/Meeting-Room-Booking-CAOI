@@ -8,6 +8,7 @@ import { WeeklyCalendarView } from './components/WeeklyCalendarView';
 import {
   ADMIN_NOTIFICATION_EMAILS,
   DEFAULT_BOOKINGS,
+  formatDisplayDate,
   formatHour,
   getDefaultBookingDateStr,
   getRoomById,
@@ -196,9 +197,10 @@ export default function App() {
   const triggerEmailNotification = (
     event: BookingEmailEvent,
     booking: Booking,
-    summaryText: string
+    summaryText: string,
+    customDayLabel?: string
   ) => {
-    const draft = buildBookingEmailDraft(event, booking, currentAdmin);
+    const draft = buildBookingEmailDraft(event, booking, currentAdmin, customDayLabel);
     const pushConfigured = isPushEmailConfigured();
     const recipientSummary =
       event === 'created'
@@ -212,7 +214,7 @@ export default function App() {
       draft.mailtoUrl
     );
 
-    void sendBookingEmailNotification(event, booking, currentAdmin).then((res) => {
+    void sendBookingEmailNotification(event, booking, currentAdmin, customDayLabel).then((res) => {
       if (res.mode === 'push' && res.ok) {
         showToast(`${summaryText} Push email sent automatically to ${recipientSummary}.`, null);
       } else if (pushConfigured && !res.ok) {
@@ -238,7 +240,11 @@ export default function App() {
     );
   };
 
-  const handleSaveBooking = (data: Omit<Booking, 'id'>, editingId?: string) => {
+  const handleSaveBooking = (
+    data: Omit<Booking, 'id'>,
+    editingId?: string,
+    multiDates?: string[]
+  ) => {
     const room = getRoomById(data.roomId);
     if (editingId) {
       const updatedBooking: Booking = { ...data, id: editingId };
@@ -251,19 +257,39 @@ export default function App() {
         )} WIB).`
       );
     } else {
-      const newBooking: Booking = {
+      const targetDates = multiDates && multiDates.length > 0 ? multiDates : [data.date];
+      const baseId = Date.now();
+      const createdBookings: Booking[] = targetDates.map((d, idx) => ({
         ...data,
-        id: `b_${Date.now()}`,
-      };
-      setBookings((prev) => [...prev, newBooking]);
+        date: d,
+        id: `b_${baseId}_${idx}`,
+      }));
+
+      setBookings((prev) => [...prev, ...createdBookings]);
+
+      const firstBooking = createdBookings[0];
       const statusText =
-        newBooking.status === 'approved' ? 'Booked' : 'submitted as Placeholder Booking';
+        firstBooking.status === 'approved' ? 'Booked' : 'submitted as Placeholder Booking';
+      const customDayLabel =
+        targetDates.length > 1
+          ? `${formatDisplayDate(targetDates[0])} – ${formatDisplayDate(
+              targetDates[targetDates.length - 1]
+            )} (${targetDates.length} working days, Mon–Fri)`
+          : undefined;
+      const summaryRange =
+        targetDates.length > 1
+          ? ` (${targetDates.length} days: ${formatDisplayDate(targetDates[0])} – ${formatDisplayDate(
+              targetDates[targetDates.length - 1]
+            )})`
+          : '';
+
       triggerEmailNotification(
         'created',
-        newBooking,
-        `${room.name} (${formatHour(data.startHour)} – ${formatHour(
+        firstBooking,
+        `${room.name}${summaryRange} (${formatHour(data.startHour)} – ${formatHour(
           data.endHour
-        )} WIB) ${statusText}!`
+        )} WIB) ${statusText}!`,
+        customDayLabel
       );
     }
   };
