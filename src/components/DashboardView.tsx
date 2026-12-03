@@ -231,9 +231,20 @@ export function DashboardView({
                           roomToday.map((b) => (
                             <div
                               key={b.id}
-                              className="flex items-center justify-between text-body-sm bg-light-surface-container-low px-2.5 py-1.5 rounded"
+                              className="flex items-center justify-between gap-2 text-body-sm bg-light-surface-container-low px-2.5 py-1.5 rounded"
                             >
-                              <span className="font-medium text-ceva-navy truncate pr-2">{b.title}</span>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-label font-semibold shrink-0 ${
+                                    b.status === 'approved'
+                                      ? 'bg-success-container text-on-success-container'
+                                      : 'bg-warning-container text-on-warning-container'
+                                  }`}
+                                >
+                                  {b.status === 'approved' ? 'Booked' : 'Placeholder'}
+                                </span>
+                                <span className="font-medium text-ceva-navy truncate">{b.title}</span>
+                              </div>
                               <span className="font-mono text-light-on-surface-variant shrink-0 tabular-nums">
                                 {formatHour(b.startHour)} – {formatHour(b.endHour)}
                               </span>
@@ -402,12 +413,15 @@ export function DashboardView({
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         {b.status === 'approved' ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                            Approved
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                            <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                              lock
+                            </span>
+                            <span>Booked</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
-                            Pending Approval
+                            Placeholder Booking
                           </span>
                         )}
                       </td>

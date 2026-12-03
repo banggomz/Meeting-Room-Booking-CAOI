@@ -49,7 +49,10 @@ export function buildBookingEmailDraft(
   const room = getRoomById(booking.roomId);
   const dayLabel = formatDisplayDate(booking.date);
   const timeRange = `${formatHour(booking.startHour)} – ${formatHour(booking.endHour)} WIB`;
-  const statusLabel = booking.status === 'approved' ? 'Approved' : 'Pending Approval';
+  const statusLabel =
+    booking.status === 'approved'
+      ? 'Booked (Approved & Locked)'
+      : 'Placeholder Booking (Pending Admin Approval)';
 
   const isCreated = event === 'created';
   const to = isCreated ? [...ADMIN_NOTIFICATION_EMAILS] : [booking.email].filter(Boolean);
@@ -57,15 +60,15 @@ export function buildBookingEmailDraft(
     ? [booking.email].filter(Boolean)
     : ADMIN_NOTIFICATION_EMAILS.filter((addr) => addr !== booking.email);
 
-  let eventLabel = 'New Booking Request';
-  let subject = `[MEETING ROOM BOOKING CAOI] Approval Request: ${room.name} — ${booking.title}`;
+  let eventLabel = 'Placeholder Booking Request';
+  let subject = `[MEETING ROOM BOOKING CAOI] Placeholder Booking: ${room.name} — ${booking.title}`;
   let intro =
-    'A new meeting room booking has been submitted and requires Admin approval or modification review:';
+    'A new Placeholder Booking has been submitted and requires Admin approval to lock the room as Booked:';
 
   if (event === 'approved') {
-    eventLabel = 'Booking Approved';
-    subject = `[MEETING ROOM BOOKING CAOI] Approved: ${room.name} — ${booking.title}`;
-    intro = `Your meeting room booking has been APPROVED by Admin (${adminEmail ?? 'CAOI Admin'}).`;
+    eventLabel = 'Room Booked (Approved)';
+    subject = `[MEETING ROOM BOOKING CAOI] Booked: ${room.name} — ${booking.title}`;
+    intro = `Your meeting room booking has been APPROVED and locked as Booked by Admin (${adminEmail ?? 'CAOI Admin'}).`;
   } else if (event === 'modified') {
     eventLabel = 'Booking Schedule Updated';
     subject = `[MEETING ROOM BOOKING CAOI] Schedule Updated: ${room.name} — ${booking.title}`;

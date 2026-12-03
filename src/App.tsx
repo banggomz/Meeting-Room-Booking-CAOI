@@ -234,7 +234,7 @@ export default function App() {
     triggerEmailNotification(
       'approved',
       updatedBooking,
-      `Booking "${updatedBooking.title}" for ${room.name} approved by ${currentAdmin}.`
+      `Booking "${updatedBooking.title}" for ${room.name} approved & locked as Booked by ${currentAdmin}.`
     );
   };
 
@@ -256,12 +256,14 @@ export default function App() {
         id: `b_${Date.now()}`,
       };
       setBookings((prev) => [...prev, newBooking]);
+      const statusText =
+        newBooking.status === 'approved' ? 'Booked' : 'submitted as Placeholder Booking';
       triggerEmailNotification(
         'created',
         newBooking,
-        `Booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
+        `${room.name} (${formatHour(data.startHour)} – ${formatHour(
           data.endHour
-        )} WIB) submitted!`
+        )} WIB) ${statusText}!`
       );
     }
   };

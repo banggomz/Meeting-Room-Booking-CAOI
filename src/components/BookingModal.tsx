@@ -328,14 +328,14 @@ export function BookingModal({
 
           {isEditing && currentAdmin && (
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-ceva-navy">Approval Status</span>
+              <span className="font-label text-label-md text-ceva-navy">Booking Status</span>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as BookingStatus)}
                 className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20 outline-none"
               >
-                <option value="pending">Pending Approval</option>
-                <option value="approved">Approved</option>
+                <option value="pending">Placeholder Booking (Pending Approval)</option>
+                <option value="approved">Booked (Approved &amp; Locked)</option>
               </select>
             </label>
           )}
@@ -351,8 +351,10 @@ export function BookingModal({
               </span>
             ) : (
               <span>
-                Submission automatically emails{' '}
-                <span className="font-medium">{ADMIN_NOTIFICATION_EMAILS.join(', ')}</span> (CC: Requestor email) for approval or modification.
+                {currentAdmin
+                  ? 'Booked directly as Admin (status: Booked) and notifies '
+                  : 'Submitted as a Placeholder Booking requiring Admin approval to lock as Booked. Emails '}
+                <span className="font-medium">{ADMIN_NOTIFICATION_EMAILS.join(', ')}</span> (CC: Requestor email).
               </span>
             )}
           </div>

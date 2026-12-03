@@ -260,13 +260,18 @@ export function DetailRoomView({
                         <div className="flex items-center gap-2">
                           <p className="font-title text-title-md text-ceva-navy truncate">{booking.title}</p>
                           <span
-                            className={`px-2 py-0.5 rounded-full font-label text-[11px] shrink-0 ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label text-[11px] shrink-0 ${
                               booking.status === 'approved'
                                 ? 'bg-success-container text-on-success-container'
                                 : 'bg-warning-container text-on-warning-container'
                             }`}
                           >
-                            {booking.status === 'approved' ? 'Approved' : 'Pending'}
+                            {booking.status === 'approved' && (
+                              <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+                                lock
+                              </span>
+                            )}
+                            <span>{booking.status === 'approved' ? 'Booked' : 'Placeholder Booking'}</span>
                           </span>
                         </div>
                         <p className="font-body text-body-sm text-light-on-surface-variant truncate">
@@ -433,7 +438,18 @@ export function DetailRoomView({
                     className="p-3 rounded bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <p className="font-label text-label-md text-ceva-navy truncate">{b.title}</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="font-label text-label-md text-ceva-navy truncate">{b.title}</p>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-label font-semibold shrink-0 ${
+                            b.status === 'approved'
+                              ? 'bg-success-container text-on-success-container'
+                              : 'bg-warning-container text-on-warning-container'
+                          }`}
+                        >
+                          {b.status === 'approved' ? 'Booked' : 'Placeholder Booking'}
+                        </span>
+                      </div>
                       <p className="font-body text-body-sm text-light-on-surface-variant">
                         {formatDayShort(b.date)}, {formatShortDate(b.date)} • {b.requestor}
                       </p>

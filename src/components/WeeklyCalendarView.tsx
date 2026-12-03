@@ -329,6 +329,7 @@ export function WeeklyCalendarView({
                           const bRoom = getRoomById(b.roomId);
                           const isLinked =
                             selectedRoomFilter !== 'all' && b.roomId !== selectedRoomFilter;
+                          const isBooked = b.status === 'approved';
 
                           return (
                             <button
@@ -343,11 +344,29 @@ export function WeeklyCalendarView({
                                 }
                               }}
                               className={`w-full text-left px-2 py-1.5 rounded border text-body-sm transition-colors ${
-                                isLinked
-                                  ? 'bg-warning-container/70 border-warning/40 text-on-warning-container hover:bg-warning-container'
-                                  : 'bg-light-secondary-container border-ceva-blue/30 text-light-on-secondary-container hover:bg-ceva-blue hover:text-white'
+                                isBooked
+                                  ? 'bg-light-secondary-container border-ceva-blue/40 text-light-on-secondary-container hover:bg-ceva-blue hover:text-white'
+                                  : isLinked
+                                    ? 'bg-warning-container/75 border-warning/50 text-on-warning-container hover:bg-warning-container'
+                                    : 'bg-warning-container/80 border-dashed border-warning text-on-warning-container hover:bg-warning-container'
                               }`}
                             >
+                              <div className="flex items-center justify-between gap-1 mb-0.5">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-label font-semibold leading-none ${
+                                    isBooked
+                                      ? 'bg-ceva-navy text-white'
+                                      : 'bg-warning/20 text-on-warning-container border border-warning/40'
+                                  }`}
+                                >
+                                  {isBooked && (
+                                    <span className="material-symbols-outlined text-[11px]" aria-hidden="true">
+                                      lock
+                                    </span>
+                                  )}
+                                  <span>{isBooked ? 'Booked' : 'Placeholder Booking'}</span>
+                                </span>
+                              </div>
                               <div className="font-label text-body-sm font-semibold truncate">
                                 {b.title}
                               </div>
@@ -417,8 +436,19 @@ export function WeeklyCalendarView({
               </div>
               <div>
                 <span className="font-label text-label-sm text-light-on-surface-variant">Status</span>
-                <p className="font-medium text-ceva-navy">
-                  {inspectingBooking.status === 'approved' ? 'Approved' : 'Pending Approval'}
+                <p className="mt-0.5">
+                  {inspectingBooking.status === 'approved' ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                        lock
+                      </span>
+                      <span>Booked (Approved by Admin)</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                      <span>Placeholder Booking (Pending Admin Approval)</span>
+                    </span>
+                  )}
                 </p>
               </div>
               <div className="pt-2 flex justify-end gap-2">
