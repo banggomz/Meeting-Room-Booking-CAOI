@@ -323,7 +323,6 @@ export default function App() {
             currentWibHour={currentWibHour}
             onOpenRoomDetail={handleOpenRoomDetail}
             onOpenWeeklyCalendar={handleOpenWeeklyCalendar}
-            onOpenBookingModal={(roomId) => handleOpenBookingModal(roomId)}
             onApproveBooking={handleApproveBooking}
             onEditBooking={handleEditBooking}
             onDeleteBooking={handleDeleteBooking}

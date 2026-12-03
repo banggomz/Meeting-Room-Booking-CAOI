@@ -9,7 +9,6 @@ import {
   TODAY_DAY_INDEX,
 } from '../data/rooms';
 import type { Booking } from '../types';
-import { RoomImage } from './RoomImage';
 
 interface DetailRoomViewProps {
   selectedRoomId: string;
@@ -128,12 +127,7 @@ export function DetailRoomView({
 
       {/* CEVA Logistics Blended Hero Detail Card */}
       <section className="relative rounded-lg overflow-hidden shadow-md border border-light-brown/60 bg-ceva-navy text-light-on-primary">
-        <RoomImage
-          src={room.photo}
-          alt={`${room.name} Meeting Room`}
-          className="absolute inset-0 w-full h-full object-cover opacity-35"
-        />
-        <div className="relative z-10 bg-gradient-to-r from-ceva-navy/95 via-ceva-blue/85 to-ceva-red/80 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative z-10 bg-gradient-to-r from-ceva-navy via-ceva-blue/90 to-ceva-red/85 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex flex-col gap-3">
             <span className="font-headline text-label-lg font-extrabold tracking-wider text-light-brown-soft uppercase">
               MEETING ROOM BOOKING CAOI

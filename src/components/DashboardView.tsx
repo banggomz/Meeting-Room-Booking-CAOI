@@ -17,7 +17,6 @@ interface DashboardViewProps {
   currentWibHour: number;
   onOpenRoomDetail: (roomId: string) => void;
   onOpenWeeklyCalendar: (roomId?: string) => void;
-  onOpenBookingModal: (roomId: string) => void;
   onApproveBooking: (id: string) => void;
   onEditBooking: (booking: Booking) => void;
   onDeleteBooking: (id: string) => void;
@@ -29,7 +28,6 @@ export function DashboardView({
   currentWibHour,
   onOpenRoomDetail,
   onOpenWeeklyCalendar,
-  onOpenBookingModal,
   onApproveBooking,
   onEditBooking,
   onDeleteBooking,
@@ -180,36 +178,31 @@ export function DashboardView({
                   key={room.id}
                   className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between hover:border-ceva-blue transition-colors duration-150 shadow-sm"
                 >
-                  <div
-                    onClick={() => onOpenRoomDetail(room.id)}
-                    className="relative h-32 w-full bg-ceva-navy overflow-hidden cursor-pointer group"
-                  >
-                    <RoomImage
-                      src={room.photo}
-                      alt={`${room.name} Meeting Room`}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
-                    />
-                    <div className="absolute top-2.5 right-2.5">
-                      {isBusyNow ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shadow-sm">
-                          <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-                          <span>In Use</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm shadow-sm">
-                          <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                          <span>Available</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="flex flex-col gap-3">
                       <header className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-headline text-title-lg text-ceva-navy">{room.name}</h3>
+                        <button
+                          type="button"
+                          onClick={() => onOpenRoomDetail(room.id)}
+                          className="text-left group min-w-0"
+                        >
+                          <h3 className="font-headline text-title-lg text-ceva-navy group-hover:text-ceva-blue transition-colors">
+                            {room.name}
+                          </h3>
                           <p className="font-mono text-mono-md text-light-on-surface-variant">{room.capacity}</p>
+                        </button>
+                        <div className="shrink-0">
+                          {isBusyNow ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                              <span className="w-1.5 h-1.5 rounded-full bg-warning" />
+                              <span>In Use</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                              <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                              <span>Available</span>
+                            </span>
+                          )}
                         </div>
                       </header>
 
@@ -241,23 +234,16 @@ export function DashboardView({
                       </div>
                     </div>
 
-                    <footer className="pt-3 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                    <footer className="pt-3 border-t border-light-outline-variant/60 flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => onOpenRoomDetail(room.id)}
-                        className="font-label text-label-sm text-ceva-blue hover:text-ceva-navy transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 font-label text-label-sm text-ceva-blue hover:text-ceva-navy transition-colors whitespace-nowrap"
                       >
-                        Room Details
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenBookingModal(room.id)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-ceva-navy text-light-on-primary font-label text-label-md hover:bg-ceva-blue transition-colors duration-150 whitespace-nowrap"
-                      >
+                        <span>Room Details</span>
                         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                          calendar_add_on
+                          arrow_forward
                         </span>
-                        <span>Book Room</span>
                       </button>
                     </footer>
                   </div>
