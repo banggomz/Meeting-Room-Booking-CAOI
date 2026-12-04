@@ -20,6 +20,7 @@ import {
 import {
   approveBookingInFirestore,
   clearAllRecordedEmailsInFirestore,
+  clearLegacyRecordedEmailsInFirestore,
   createBookingsInFirestore,
   deleteBookingInFirestore,
   fetchAllBookingsForBackup,
@@ -104,6 +105,9 @@ export default function App() {
         if (!didMigrateLocalRef.current) {
           didMigrateLocalRef.current = true;
           void migrateLocalBookingsToFirestore(BOOKINGS_STORAGE_KEY, remoteBookings);
+          void clearLegacyRecordedEmailsInFirestore().catch(() => {
+            // ignore automatic cleanup errors if offline
+          });
         }
       },
       (err) => {

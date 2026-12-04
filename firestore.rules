@@ -120,6 +120,16 @@ service cloud.firestore {
         );
     }
 
+    function isClearEmailAction() {
+      return (
+          (existing().email is string && existing().email.size() > 0) ||
+          ('updatedBy' in existing() && !(existing().updatedBy in ['Egi', 'Irma', 'Gomez']))
+        ) &&
+        incoming().email == '' &&
+        (!('updatedBy' in incoming()) || isRegisteredAdmin(incoming().updatedBy)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedBy', 'updatedAt']);
+    }
+
     match /test/{docId} {
       allow get: if isValidId(docId) && docId == 'connection';
     }
@@ -140,7 +150,7 @@ service cloud.firestore {
         isValidBooking(incoming()) &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        isAdminModifyAction();
+        (isAdminModifyAction() || isClearEmailAction());
 
       allow delete: if isValidId(bookingId) &&
         existing().roomId is string &&

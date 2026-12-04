@@ -215,9 +215,30 @@ export async function resetBookingsInFirestore(
   }
 }
 
-export async function clearAllRecordedEmailsInFirestore(adminName: string): Promise<number> {
+function mapLegacyAdminName(rawUpdatedBy: unknown, fallbackAdmin = 'Egi'): string {
+  if (typeof rawUpdatedBy === 'string') {
+    if (rawUpdatedBy === 'Egi' || rawUpdatedBy === 'Irma' || rawUpdatedBy === 'Gomez') {
+      return rawUpdatedBy;
+    }
+    const lower = rawUpdatedBy.toLowerCase();
+    if (lower.includes('irma')) return 'Irma';
+    if (lower.includes('gomez') || lower.includes('paulinus')) return 'Gomez';
+    if (lower.includes('egi')) return 'Egi';
+  }
+  return fallbackAdmin;
+}
+
+const LEGACY_EMAIL_CUTOFF_MS = Date.parse('2026-12-04T13:15:00.000Z');
+
+async function scrubRecordedEmails(options: {
+  adminName?: string | null;
+  onlyBeforeCutoff: boolean;
+}): Promise<number> {
   const pageSize = 5000;
-  const targetRefs: QueryDocumentSnapshot<DocumentData>['ref'][] = [];
+  const targets: Array<{
+    ref: QueryDocumentSnapshot<DocumentData>['ref'];
+    updateData: Record<string, unknown>;
+  }> = [];
   let lastDoc: QueryDocumentSnapshot<DocumentData> | null = null;
 
   try {
@@ -236,11 +257,38 @@ export async function clearAllRecordedEmailsInFirestore(adminName: string): Prom
       snapshot.forEach((docSnap) => {
         const raw = docSnap.data() as Record<string, unknown>;
         const hasEmail = typeof raw.email === 'string' && raw.email.trim().length > 0;
-        const hasLegacyAdminEmail =
-          typeof raw.updatedBy === 'string' && raw.updatedBy.includes('@');
-        if (hasEmail || hasLegacyAdminEmail) {
-          targetRefs.push(docSnap.ref);
+        const hasLegacyUpdatedBy =
+          typeof raw.updatedBy === 'string' &&
+          raw.updatedBy !== 'Egi' &&
+          raw.updatedBy !== 'Irma' &&
+          raw.updatedBy !== 'Gomez';
+
+        if (!hasEmail && !hasLegacyUpdatedBy) {
+          return;
         }
+
+        if (options.onlyBeforeCutoff && hasEmail && !hasLegacyUpdatedBy) {
+          const createdVal = raw.createdAt as { toMillis?: () => number } | undefined;
+          const createdMs =
+            createdVal && typeof createdVal.toMillis === 'function' ? createdVal.toMillis() : 0;
+          if (createdMs > LEGACY_EMAIL_CUTOFF_MS) {
+            return;
+          }
+        }
+
+        const updateData: Record<string, unknown> = {
+          email: '',
+          updatedAt: serverTimestamp(),
+        };
+
+        if ('updatedBy' in raw) {
+          updateData.updatedBy = mapLegacyAdminName(
+            raw.updatedBy,
+            options.adminName?.slice(0, 160) || 'Egi'
+          );
+        }
+
+        targets.push({ ref: docSnap.ref, updateData });
       });
 
       if (snapshot.docs.length < pageSize) {
@@ -252,29 +300,30 @@ export async function clearAllRecordedEmailsInFirestore(adminName: string): Prom
     handleFirestoreError(error, OperationType.LIST, BOOKINGS_COLLECTION);
   }
 
-  if (targetRefs.length === 0) {
+  if (targets.length === 0) {
     return 0;
   }
 
-  const cleanAdmin = adminName.slice(0, 160);
   const chunkSize = 450;
   try {
-    for (let i = 0; i < targetRefs.length; i += chunkSize) {
+    for (let i = 0; i < targets.length; i += chunkSize) {
       const batch = writeBatch(db);
-      const chunk = targetRefs.slice(i, i + chunkSize);
-      chunk.forEach((ref) =>
-        batch.update(ref, {
-          email: '',
-          updatedBy: cleanAdmin,
-          updatedAt: serverTimestamp(),
-        })
-      );
+      const chunk = targets.slice(i, i + chunkSize);
+      chunk.forEach((item) => batch.update(item.ref, item.updateData));
       await batch.commit();
     }
-    return targetRefs.length;
+    return targets.length;
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, BOOKINGS_COLLECTION);
   }
+}
+
+export async function clearLegacyRecordedEmailsInFirestore(): Promise<number> {
+  return scrubRecordedEmails({ onlyBeforeCutoff: true });
+}
+
+export async function clearAllRecordedEmailsInFirestore(adminName: string): Promise<number> {
+  return scrubRecordedEmails({ adminName, onlyBeforeCutoff: false });
 }
 
 export async function createBookingsInFirestore(
