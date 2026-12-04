@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isRegisteredAdminEmail(addr) {
+      return addr in [
+        'ext.egi.priyalinawati@cevalogistics.com',
+        'ext.irma.yanti@cevalogistics.com',
+        'paulinus.gomez@cevalogistics.com',
+        'dagomezpaul@gmail.com'
+      ];
+    }
+
+    function isGoogleAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (isRegisteredAdminEmail(request.auth.token.email) ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidRoomId(roomId) {
+      return roomId in [
+        'jayawijaya',
+        'agung',
+        'rinjani',
+        'semeru',
+        'kerinci',
+        'krakatau',
+        'unit-c',
+        'combine-agung-rinjani',
+        'combine-kerinci-krakatau'
+      ];
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'roomId',
+          'date',
+          'startHour',
+          'endHour',
+          'title',
+          'requestor',
+          'email',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'roomId',
+          'date',
+          'startHour',
+          'endHour',
+          'title',
+          'requestor',
+          'email',
+          'status',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.roomId is string &&
+        data.roomId.size() >= 2 &&
+        data.roomId.size() <= 40 &&
+        isValidRoomId(data.roomId) &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+        data.startHour is number &&
+        data.startHour >= 8 &&
+        data.startHour <= 16.5 &&
+        data.endHour is number &&
+        data.endHour >= 8.5 &&
+        data.endHour <= 17 &&
+        data.endHour > data.startHour &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 200 &&
+        data.requestor is string &&
+        data.requestor.size() >= 1 &&
+        data.requestor.size() <= 120 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.status in ['pending', 'approved'] &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 160 && isRegisteredAdminEmail(data.updatedBy))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isAdminModifyAction() {
+      return (isGoogleAdmin() || ('updatedBy' in incoming() && isRegisteredAdminEmail(incoming().updatedBy))) &&
+        (
+          (existing().status == 'pending' &&
+            incoming().status == 'approved' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedBy', 'updatedAt'])) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'roomId',
+            'date',
+            'startHour',
+            'endHour',
+            'title',
+            'requestor',
+            'email',
+            'status',
+            'updatedBy',
+            'updatedAt'
+          ])
+        );
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId);
+      allow list: if request.query.limit != null && request.query.limit <= 10000;
+
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().status == 'pending' ||
+          isGoogleAdmin() ||
+          ('updatedBy' in incoming() && isRegisteredAdminEmail(incoming().updatedBy)));
+
+      allow update: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdminModifyAction();
+
+      allow delete: if isValidId(bookingId) &&
+        existing().roomId is string &&
+        existing().status in ['pending', 'approved'];
+    }
+  }
+}

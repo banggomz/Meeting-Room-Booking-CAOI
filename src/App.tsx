@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AdminLoginModal } from './components/AdminLoginModal';
+import { AdminResetModal, type ResetMode } from './components/AdminResetModal';
 import { BookingModal, type BookingModalInitialState } from './components/BookingModal';
 import { DashboardView } from './components/DashboardView';
 import { DetailRoomView } from './components/DetailRoomView';
@@ -13,56 +14,30 @@ import {
   getDefaultBookingDateStr,
   getRoomById,
   getTodayWibDateStr,
-  isValidDateStr,
-  isWeekday,
-  migrateLegacyDayIndexToDate,
   ROOMS,
   STITCH_IMAGES,
 } from './data/rooms';
+import {
+  approveBookingInFirestore,
+  createBookingsInFirestore,
+  deleteBookingInFirestore,
+  fetchAllBookingsForBackup,
+  migrateLocalBookingsToFirestore,
+  resetBookingsInFirestore,
+  subscribeToBookings,
+  updateBookingInFirestore,
+} from './services/bookingsFirestore';
 import {
   buildBookingEmailDraft,
   isPushEmailConfigured,
   sendBookingEmailNotification,
   type BookingEmailEvent,
 } from './services/emailNotification';
+import { exportBookingsToExcel } from './services/exportExcel';
 import type { Booking, ViewMode } from './types';
 
 const BOOKINGS_STORAGE_KEY = 'ceva_bookings_v2';
 const ADMIN_STORAGE_KEY = 'ceva_admin_v2';
-
-function loadInitialBookings(): Booking[] {
-  try {
-    localStorage.removeItem('ceva_bookings_v1');
-    const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) {
-        return parsed.reduce<Booking[]>((acc, raw: Record<string, unknown>) => {
-          const migratedDate = isValidDateStr(raw?.date)
-            ? raw.date
-            : migrateLegacyDayIndexToDate(raw?.dayIndex);
-          if (migratedDate && isWeekday(migratedDate) && typeof raw?.roomId === 'string') {
-            acc.push({
-              id: String(raw.id ?? `b_${Date.now()}`),
-              roomId: raw.roomId,
-              date: migratedDate,
-              startHour: Number(raw.startHour),
-              endHour: Number(raw.endHour),
-              title: String(raw.title ?? ''),
-              requestor: String(raw.requestor ?? ''),
-              email: String(raw.email ?? ''),
-              status: raw.status === 'approved' ? 'approved' : 'pending',
-            });
-          }
-          return acc;
-        }, []);
-      }
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return DEFAULT_BOOKINGS;
-}
 
 function loadInitialAdmin(): string | null {
   try {
@@ -95,7 +70,7 @@ function getCurrentWibHour(): number {
 }
 
 export default function App() {
-  const [bookings, setBookings] = useState<Booking[]>(loadInitialBookings);
+  const [bookings, setBookings] = useState<Booking[]>(DEFAULT_BOOKINGS);
   const [currentAdmin, setCurrentAdmin] = useState<string | null>(loadInitialAdmin);
   const [activeView, setActiveView] = useState<ViewMode>('dashboard');
   const [selectedRoomId, setSelectedRoomId] = useState<string>(ROOMS[0].id);
@@ -108,14 +83,34 @@ export default function App() {
   const [bookingModalInit, setBookingModalInit] = useState<BookingModalInitialState>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastMailto, setToastMailto] = useState<string | null>(null);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [isResettingBookings, setIsResettingBookings] = useState(false);
+  const didMigrateLocalRef = useRef(false);
 
   useEffect(() => {
     try {
-      localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings));
+      localStorage.removeItem('ceva_bookings_v1');
     } catch {
       // ignore
     }
-  }, [bookings]);
+
+    const unsubscribe = subscribeToBookings(
+      (remoteBookings) => {
+        setBookings(remoteBookings);
+        if (!didMigrateLocalRef.current) {
+          didMigrateLocalRef.current = true;
+          void migrateLocalBookingsToFirestore(BOOKINGS_STORAGE_KEY, remoteBookings);
+        }
+      },
+      (err) => {
+        setToastMessage(`Database sync error: ${err.message}`);
+        setToastMailto(null);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -226,85 +221,154 @@ export default function App() {
     });
   };
 
-  const handleApproveBooking = (id: string) => {
+  const handleApproveBooking = async (id: string) => {
     if (!currentAdmin) return;
     const target = bookings.find((b) => b.id === id);
     if (!target) return;
-    const updatedBooking: Booking = { ...target, status: 'approved' };
-    setBookings((prev) => prev.map((b) => (b.id === id ? updatedBooking : b)));
-    const room = getRoomById(updatedBooking.roomId);
-    triggerEmailNotification(
-      'approved',
-      updatedBooking,
-      `Booking "${updatedBooking.title}" for ${room.name} approved & locked as Booked by ${currentAdmin}.`
-    );
+    try {
+      await approveBookingInFirestore(id, currentAdmin);
+      const updatedBooking: Booking = { ...target, status: 'approved' };
+      const room = getRoomById(updatedBooking.roomId);
+      triggerEmailNotification(
+        'approved',
+        updatedBooking,
+        `Booking "${updatedBooking.title}" for ${room.name} approved & locked as Booked by ${currentAdmin}.`
+      );
+    } catch (error) {
+      showToast(
+        `Failed to approve booking: ${error instanceof Error ? error.message : 'Database error'}`
+      );
+    }
   };
 
-  const handleSaveBooking = (
+  const handleSaveBooking = async (
     data: Omit<Booking, 'id'>,
     editingId?: string,
     multiDates?: string[]
   ) => {
     const room = getRoomById(data.roomId);
-    if (editingId) {
-      const updatedBooking: Booking = { ...data, id: editingId };
-      setBookings((prev) => prev.map((b) => (b.id === editingId ? updatedBooking : b)));
-      triggerEmailNotification(
-        'modified',
-        updatedBooking,
-        `Updated booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
-          data.endHour
-        )} WIB).`
-      );
-    } else {
-      const targetDates = multiDates && multiDates.length > 0 ? multiDates : [data.date];
-      const baseId = Date.now();
-      const createdBookings: Booking[] = targetDates.map((d, idx) => ({
-        ...data,
-        date: d,
-        id: `b_${baseId}_${idx}`,
-      }));
+    try {
+      if (editingId) {
+        await updateBookingInFirestore(editingId, data, currentAdmin ?? ADMIN_NOTIFICATION_EMAILS[0]);
+        const updatedBooking: Booking = { ...data, id: editingId };
+        triggerEmailNotification(
+          'modified',
+          updatedBooking,
+          `Updated booking for ${room.name} (${formatHour(data.startHour)} – ${formatHour(
+            data.endHour
+          )} WIB).`
+        );
+      } else {
+        const targetDates = multiDates && multiDates.length > 0 ? multiDates : [data.date];
+        const createdBookings = await createBookingsInFirestore(data, targetDates, currentAdmin);
 
-      setBookings((prev) => [...prev, ...createdBookings]);
+        const firstBooking = createdBookings[0];
+        const statusText =
+          firstBooking.status === 'approved' ? 'Booked' : 'submitted as Placeholder Booking';
+        const customDayLabel =
+          targetDates.length > 1
+            ? `${formatDisplayDate(targetDates[0])} – ${formatDisplayDate(
+                targetDates[targetDates.length - 1]
+              )} (${targetDates.length} working days, Mon–Fri)`
+            : undefined;
+        const summaryRange =
+          targetDates.length > 1
+            ? ` (${targetDates.length} days: ${formatDisplayDate(targetDates[0])} – ${formatDisplayDate(
+                targetDates[targetDates.length - 1]
+              )})`
+            : '';
 
-      const firstBooking = createdBookings[0];
-      const statusText =
-        firstBooking.status === 'approved' ? 'Booked' : 'submitted as Placeholder Booking';
-      const customDayLabel =
-        targetDates.length > 1
-          ? `${formatDisplayDate(targetDates[0])} – ${formatDisplayDate(
-              targetDates[targetDates.length - 1]
-            )} (${targetDates.length} working days, Mon–Fri)`
-          : undefined;
-      const summaryRange =
-        targetDates.length > 1
-          ? ` (${targetDates.length} days: ${formatDisplayDate(targetDates[0])} – ${formatDisplayDate(
-              targetDates[targetDates.length - 1]
-            )})`
-          : '';
-
-      triggerEmailNotification(
-        'created',
-        firstBooking,
-        `${room.name}${summaryRange} (${formatHour(data.startHour)} – ${formatHour(
-          data.endHour
-        )} WIB) ${statusText}!`,
-        customDayLabel
+        triggerEmailNotification(
+          'created',
+          firstBooking,
+          `${room.name}${summaryRange} (${formatHour(data.startHour)} – ${formatHour(
+            data.endHour
+          )} WIB) ${statusText}!`,
+          customDayLabel
+        );
+      }
+    } catch (error) {
+      showToast(
+        `Failed to save booking to database: ${
+          error instanceof Error ? error.message : 'Database error'
+        }`
       );
     }
   };
 
-  const handleDeleteBooking = (id: string) => {
+  const handleDeleteBooking = async (id: string) => {
     if (!currentAdmin) return;
     const target = bookings.find((b) => b.id === id);
-    setBookings((prev) => prev.filter((b) => b.id !== id));
-    if (target) {
-      const room = getRoomById(target.roomId);
-      triggerEmailNotification(
-        'deleted',
-        target,
-        `Booking "${target.title}" for ${room.name} was cancelled by Admin.`
+    try {
+      await deleteBookingInFirestore(id);
+      if (target) {
+        const room = getRoomById(target.roomId);
+        triggerEmailNotification(
+          'deleted',
+          target,
+          `Booking "${target.title}" for ${room.name} was cancelled by Admin.`
+        );
+      }
+    } catch (error) {
+      showToast(
+        `Failed to delete booking: ${error instanceof Error ? error.message : 'Database error'}`
       );
+    }
+  };
+
+  const handleExportExcel = async () => {
+    if (!currentAdmin || isExportingExcel) return;
+    setIsExportingExcel(true);
+    try {
+      const allBookings = await fetchAllBookingsForBackup();
+      const filename = exportBookingsToExcel(allBookings);
+      showToast(
+        `Backup downloaded: ${filename} (${allBookings.length} total booking records).`
+      );
+    } catch (error) {
+      showToast(
+        `Failed to export Excel backup: ${
+          error instanceof Error ? error.message : 'Database error'
+        }`
+      );
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
+  const handleConfirmReset = async (mode: ResetMode, autoBackupExcel: boolean) => {
+    if (!currentAdmin || bookings.length < 10000 || isResettingBookings) return;
+    setIsResettingBookings(true);
+    try {
+      let backupNotice = '';
+      if (autoBackupExcel) {
+        const allBookings = await fetchAllBookingsForBackup();
+        if (allBookings.length > 0) {
+          const filename = exportBookingsToExcel(allBookings);
+          backupNotice = ` Excel backup saved (${filename}).`;
+        }
+      }
+
+      const { deletedCount } = await resetBookingsInFirestore(mode, todayWibDate);
+      setIsResetModalOpen(false);
+
+      if (mode === 'all') {
+        showToast(
+          `Database reset complete: ${deletedCount} booking record(s) deleted. Counter is back to 0.${backupNotice}`
+        );
+      } else {
+        showToast(
+          `Cleanup complete: ${deletedCount} past booking record(s) deleted.${backupNotice}`
+        );
+      }
+    } catch (error) {
+      showToast(
+        `Failed to reset bookings: ${
+          error instanceof Error ? error.message : 'Database error'
+        }`
+      );
+    } finally {
+      setIsResettingBookings(false);
     }
   };
 
@@ -328,6 +392,10 @@ export default function App() {
         onNavigate={handleNavigate}
         currentAdmin={currentAdmin}
         onAdminActionClick={handleAdminActionClick}
+        onExportExcel={handleExportExcel}
+        onOpenResetModal={() => setIsResetModalOpen(true)}
+        showResetAction={bookings.length >= 10000}
+        isExportingExcel={isExportingExcel}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
@@ -437,6 +505,18 @@ export default function App() {
         onSaveBooking={handleSaveBooking}
         onDeleteBooking={handleDeleteBooking}
       />
+
+      {currentAdmin && bookings.length >= 10000 && (
+        <AdminResetModal
+          isOpen={isResetModalOpen}
+          totalLoadedBookings={bookings.length}
+          pastBookingsCount={bookings.filter((b) => b.date < todayWibDate).length}
+          todayWibDate={todayWibDate}
+          isResetting={isResettingBookings}
+          onClose={() => setIsResetModalOpen(false)}
+          onConfirmReset={handleConfirmReset}
+        />
+      )}
     </div>
   );
 }

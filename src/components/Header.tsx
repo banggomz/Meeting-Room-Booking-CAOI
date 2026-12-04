@@ -7,6 +7,10 @@ interface HeaderProps {
   onNavigate: (view: ViewMode) => void;
   currentAdmin: string | null;
   onAdminActionClick: () => void;
+  onExportExcel: () => void;
+  onOpenResetModal: () => void;
+  showResetAction?: boolean;
+  isExportingExcel?: boolean;
 }
 
 function getJakartaTimeString(): string {
@@ -28,6 +32,10 @@ export function Header({
   onNavigate,
   currentAdmin,
   onAdminActionClick,
+  onExportExcel,
+  onOpenResetModal,
+  showResetAction = false,
+  isExportingExcel = false,
 }: HeaderProps) {
   const [clockLabel, setClockLabel] = useState<string>(() => getJakartaTimeString());
 
@@ -89,6 +97,37 @@ export function Header({
             </span>
             <span>{clockLabel}</span>
           </div>
+
+          {currentAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={onExportExcel}
+                disabled={isExportingExcel}
+                title="Download all bookings backup to Excel (.xlsx)"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-success/60 bg-success text-white font-label text-label-md whitespace-nowrap shrink-0 hover:opacity-90 disabled:opacity-60 transition-opacity duration-150 shadow-sm"
+              >
+                <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                  download
+                </span>
+                <span>{isExportingExcel ? 'Exporting...' : 'Export Excel'}</span>
+              </button>
+
+              {showResetAction && (
+                <button
+                  type="button"
+                  onClick={onOpenResetModal}
+                  title="Backup and reset or clean up booking records (available at 10,000+ bookings)"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-ceva-red/70 bg-ceva-red text-on-ceva-red font-label text-label-md whitespace-nowrap shrink-0 hover:bg-light-tertiary transition-colors duration-150 shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                    delete_sweep
+                  </span>
+                  <span>Reset Data</span>
+                </button>
+              )}
+            </>
+          )}
 
           <button
             type="button"
