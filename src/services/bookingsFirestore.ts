@@ -215,6 +215,68 @@ export async function resetBookingsInFirestore(
   }
 }
 
+export async function clearAllRecordedEmailsInFirestore(adminName: string): Promise<number> {
+  const pageSize = 5000;
+  const targetRefs: QueryDocumentSnapshot<DocumentData>['ref'][] = [];
+  let lastDoc: QueryDocumentSnapshot<DocumentData> | null = null;
+
+  try {
+    while (true) {
+      const pageQuery: Query<DocumentData> = lastDoc
+        ? query(
+            collection(db, BOOKINGS_COLLECTION),
+            orderBy(documentId()),
+            startAfter(lastDoc),
+            limit(pageSize)
+          )
+        : query(collection(db, BOOKINGS_COLLECTION), orderBy(documentId()), limit(pageSize));
+
+      const snapshot: QuerySnapshot<DocumentData> = await getDocs(pageQuery);
+
+      snapshot.forEach((docSnap) => {
+        const raw = docSnap.data() as Record<string, unknown>;
+        const hasEmail = typeof raw.email === 'string' && raw.email.trim().length > 0;
+        const hasLegacyAdminEmail =
+          typeof raw.updatedBy === 'string' && raw.updatedBy.includes('@');
+        if (hasEmail || hasLegacyAdminEmail) {
+          targetRefs.push(docSnap.ref);
+        }
+      });
+
+      if (snapshot.docs.length < pageSize) {
+        break;
+      }
+      lastDoc = snapshot.docs[snapshot.docs.length - 1];
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, BOOKINGS_COLLECTION);
+  }
+
+  if (targetRefs.length === 0) {
+    return 0;
+  }
+
+  const cleanAdmin = adminName.slice(0, 160);
+  const chunkSize = 450;
+  try {
+    for (let i = 0; i < targetRefs.length; i += chunkSize) {
+      const batch = writeBatch(db);
+      const chunk = targetRefs.slice(i, i + chunkSize);
+      chunk.forEach((ref) =>
+        batch.update(ref, {
+          email: '',
+          updatedBy: cleanAdmin,
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await batch.commit();
+    }
+    return targetRefs.length;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, BOOKINGS_COLLECTION);
+  }
+}
+
 export async function createBookingsInFirestore(
   data: Omit<Booking, 'id'>,
   targetDates: string[],
@@ -331,7 +393,7 @@ export async function migrateLocalBookingsToFirestore(
         endHour: Number(raw.endHour),
         title: String(raw.title ?? 'Meeting'),
         requestor: String(raw.requestor ?? 'CEVA Staff'),
-        email: String(raw.email ?? ''),
+        email: '',
         status: raw.status === 'approved' ? 'approved' : 'pending',
       });
 

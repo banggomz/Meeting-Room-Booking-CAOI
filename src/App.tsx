@@ -19,6 +19,7 @@ import {
 } from './data/rooms';
 import {
   approveBookingInFirestore,
+  clearAllRecordedEmailsInFirestore,
   createBookingsInFirestore,
   deleteBookingInFirestore,
   fetchAllBookingsForBackup,
@@ -88,6 +89,7 @@ export default function App() {
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isResettingBookings, setIsResettingBookings] = useState(false);
   const didMigrateLocalRef = useRef(false);
+  const lastScrubbedAdminRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -120,6 +122,33 @@ export default function App() {
     }, 60000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!currentAdmin) {
+      lastScrubbedAdminRef.current = null;
+      return;
+    }
+    if (lastScrubbedAdminRef.current === currentAdmin) return;
+    lastScrubbedAdminRef.current = currentAdmin;
+
+    void clearAllRecordedEmailsInFirestore(currentAdmin)
+      .then((clearedCount) => {
+        if (clearedCount > 0) {
+          setToastMessage(
+            `Removed all previously recorded email addresses from ${clearedCount} booking record(s).`
+          );
+          setToastMailto(null);
+        }
+      })
+      .catch((error) => {
+        setToastMessage(
+          `Failed to clear recorded emails: ${
+            error instanceof Error ? error.message : 'Database error'
+          }`
+        );
+        setToastMailto(null);
+      });
+  }, [currentAdmin]);
 
   const showToast = (message: string, mailto: string | null = null) => {
     setToastMessage(message);
