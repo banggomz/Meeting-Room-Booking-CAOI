@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   addDays,
-  ADMIN_NOTIFICATION_EMAILS,
   END_HOURS,
   findConflictingBooking,
   formatDisplayDate,
@@ -426,13 +425,14 @@ export function BookingModal({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-ceva-navy">Requestor Email</span>
+              <span className="font-label text-label-md text-ceva-navy">
+                Requestor Email <span className="font-normal text-light-on-surface-variant">(Optional)</span>
+              </span>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="name@cevalogistics.com"
+                placeholder="your.email@company.com (optional)"
                 className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20 outline-none"
               />
             </label>
@@ -458,15 +458,14 @@ export function BookingModal({
             </span>
             {isEditing ? (
               <span>
-                Saving changes automatically emails{' '}
-                <span className="font-medium">{email || 'the requestor'}</span> (CC: Admins) with the updated schedule.
+                Saving changes automatically opens an Outlook email draft (To &amp; CC blank) with
+                the updated schedule.
               </span>
             ) : (
               <span>
                 {currentAdmin
-                  ? 'Booked directly as Admin (status: Booked) and notifies '
-                  : 'Submitted as a Placeholder Booking requiring Admin approval to lock as Booked. Emails '}
-                <span className="font-medium">{ADMIN_NOTIFICATION_EMAILS.join(', ')}</span> (CC: Requestor email).
+                  ? 'Booked directly as Admin (status: Booked) and opens an Outlook email draft (To & CC blank).'
+                  : 'Submitted as a Placeholder Booking requiring Admin approval to lock as Booked. Opens an Outlook email draft (To & CC blank).'}
               </span>
             )}
           </div>

@@ -21,20 +21,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isRegisteredAdminEmail(addr) {
-      return addr in [
-        'ext.egi.priyalinawati@cevalogistics.com',
-        'ext.irma.yanti@cevalogistics.com',
-        'paulinus.gomez@cevalogistics.com',
-        'dagomezpaul@gmail.com'
-      ];
+    function isRegisteredAdmin(adminName) {
+      return adminName in ['Egi', 'Irma', 'Gomez'];
     }
 
     function isGoogleAdmin() {
       return isSignedIn() &&
         request.auth.token.email_verified == true &&
-        (isRegisteredAdminEmail(request.auth.token.email) ||
-          exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     function isValidRoomId(roomId) {
@@ -98,16 +92,15 @@ service cloud.firestore {
         data.requestor.size() >= 1 &&
         data.requestor.size() <= 120 &&
         data.email is string &&
-        data.email.size() >= 3 &&
         data.email.size() <= 160 &&
         data.status in ['pending', 'approved'] &&
-        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 160 && isRegisteredAdminEmail(data.updatedBy))) &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 160 && isRegisteredAdmin(data.updatedBy))) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
 
     function isAdminModifyAction() {
-      return (isGoogleAdmin() || ('updatedBy' in incoming() && isRegisteredAdminEmail(incoming().updatedBy))) &&
+      return (isGoogleAdmin() || ('updatedBy' in incoming() && isRegisteredAdmin(incoming().updatedBy))) &&
         (
           (existing().status == 'pending' &&
             incoming().status == 'approved' &&
@@ -141,7 +134,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (incoming().status == 'pending' ||
           isGoogleAdmin() ||
-          ('updatedBy' in incoming() && isRegisteredAdminEmail(incoming().updatedBy)));
+          ('updatedBy' in incoming() && isRegisteredAdmin(incoming().updatedBy)));
 
       allow update: if isValidId(bookingId) &&
         isValidBooking(incoming()) &&

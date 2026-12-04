@@ -431,7 +431,8 @@ export function WeeklyCalendarView({
               <div>
                 <span className="font-label text-label-sm text-light-on-surface-variant">Requestor</span>
                 <p className="text-light-on-surface">
-                  {inspectingBooking.requestor} ({inspectingBooking.email})
+                  {inspectingBooking.requestor}
+                  {inspectingBooking.email ? ` (${inspectingBooking.email})` : ''}
                 </p>
               </div>
               <div>

@@ -7,7 +7,7 @@ import { DetailRoomView } from './components/DetailRoomView';
 import { Header } from './components/Header';
 import { WeeklyCalendarView } from './components/WeeklyCalendarView';
 import {
-  ADMIN_NOTIFICATION_EMAILS,
+  ADMIN_ACCOUNTS,
   DEFAULT_BOOKINGS,
   formatDisplayDate,
   formatHour,
@@ -37,11 +37,12 @@ import { exportBookingsToExcel } from './services/exportExcel';
 import type { Booking, ViewMode } from './types';
 
 const BOOKINGS_STORAGE_KEY = 'ceva_bookings_v2';
-const ADMIN_STORAGE_KEY = 'ceva_admin_v2';
+const ADMIN_STORAGE_KEY = 'ceva_admin_v3';
 
 function loadInitialAdmin(): string | null {
   try {
     localStorage.removeItem('ceva_admin_v1');
+    localStorage.removeItem('ceva_admin_v2');
     const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
     if (saved) return JSON.parse(saved);
   } catch {
@@ -197,24 +198,20 @@ export default function App() {
   ) => {
     const draft = buildBookingEmailDraft(event, booking, currentAdmin, customDayLabel);
     const pushConfigured = isPushEmailConfigured();
-    const recipientSummary =
-      event === 'created'
-        ? `${ADMIN_NOTIFICATION_EMAILS.join(', ')} (CC: ${booking.email})`
-        : `${booking.email} (CC: Admins)`;
 
     showToast(
       pushConfigured
-        ? `${summaryText} Sending push email to ${recipientSummary}...`
-        : `${summaryText} Email draft opened for ${recipientSummary}.`,
+        ? `${summaryText} Sending email notification (To & CC blank)...`
+        : `${summaryText} Outlook email draft opened (To & CC blank).`,
       draft.mailtoUrl
     );
 
     void sendBookingEmailNotification(event, booking, currentAdmin, customDayLabel).then((res) => {
       if (res.mode === 'push' && res.ok) {
-        showToast(`${summaryText} Push email sent automatically to ${recipientSummary}.`, null);
+        showToast(`${summaryText} Push email sent automatically (To & CC blank).`, null);
       } else if (pushConfigured && !res.ok) {
         showToast(
-          `${summaryText} Automatic push failed; email draft opened for ${recipientSummary}.`,
+          `${summaryText} Automatic push failed; Outlook email draft opened (To & CC blank).`,
           res.mailtoUrl
         );
       }
@@ -249,7 +246,7 @@ export default function App() {
     const room = getRoomById(data.roomId);
     try {
       if (editingId) {
-        await updateBookingInFirestore(editingId, data, currentAdmin ?? ADMIN_NOTIFICATION_EMAILS[0]);
+        await updateBookingInFirestore(editingId, data, currentAdmin ?? ADMIN_ACCOUNTS[0].id);
         const updatedBooking: Booking = { ...data, id: editingId };
         triggerEmailNotification(
           'modified',

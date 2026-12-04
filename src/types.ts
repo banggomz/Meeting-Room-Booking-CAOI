@@ -26,7 +26,7 @@ export interface Booking {
 }
 
 export interface AdminAccount {
-  email: string;
+  id: string;
   label: string;
   shortName: string;
 }

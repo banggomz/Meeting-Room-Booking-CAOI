@@ -1,5 +1,4 @@
 import {
-  ADMIN_NOTIFICATION_EMAILS,
   formatDayShort,
   formatDisplayDate,
   formatHour,
@@ -275,7 +274,8 @@ export function DetailRoomView({
                           </span>
                         </div>
                         <p className="font-body text-body-sm text-light-on-surface-variant truncate">
-                          {booking.requestor} • {booking.email}
+                          {booking.requestor}
+                          {booking.email ? ` • ${booking.email}` : ''}
                         </p>
                       </div>
                     </div>
@@ -413,8 +413,8 @@ export function DetailRoomView({
                   mail
                 </span>
                 <span>
-                  Approval notifications are automatically sent to{' '}
-                  {ADMIN_NOTIFICATION_EMAILS.join(', ')} upon submission.
+                  An Outlook email draft (To &amp; CC left blank) opens automatically upon
+                  submission for notification.
                 </span>
               </div>
             </div>

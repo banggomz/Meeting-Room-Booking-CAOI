@@ -43,8 +43,8 @@ function sanitizeBookingPayload(data: Omit<Booking, 'id'>) {
   if (!date || !isWeekday(date)) {
     throw new Error('Invalid booking date (must be YYYY-MM-DD, Monday–Friday).');
   }
-  if (!title || !requestor || !email) {
-    throw new Error('Title, requestor name, and requestor email are required.');
+  if (!title || !requestor) {
+    throw new Error('Title and requestor name are required.');
   }
   if (
     Number.isNaN(startHour) ||
@@ -331,7 +331,7 @@ export async function migrateLocalBookingsToFirestore(
         endHour: Number(raw.endHour),
         title: String(raw.title ?? 'Meeting'),
         requestor: String(raw.requestor ?? 'CEVA Staff'),
-        email: String(raw.email ?? 'info@cevalogistics.com'),
+        email: String(raw.email ?? ''),
         status: raw.status === 'approved' ? 'approved' : 'pending',
       });
 

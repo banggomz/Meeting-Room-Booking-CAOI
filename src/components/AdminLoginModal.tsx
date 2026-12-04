@@ -8,7 +8,7 @@ interface AdminLoginModalProps {
 }
 
 export function AdminLoginModal({ isOpen, onClose, onLogin }: AdminLoginModalProps) {
-  const [selectedEmail, setSelectedEmail] = useState(ADMIN_ACCOUNTS[0].email);
+  const [selectedAdmin, setSelectedAdmin] = useState(ADMIN_ACCOUNTS[0].id);
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -33,7 +33,7 @@ export function AdminLoginModal({ isOpen, onClose, onLogin }: AdminLoginModalPro
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
-      onLogin(selectedEmail);
+      onLogin(selectedAdmin);
       onClose();
     } else {
       setErrorMsg('Invalid admin password. Please check your credentials and try again.');
@@ -79,14 +79,14 @@ export function AdminLoginModal({ isOpen, onClose, onLogin }: AdminLoginModalPro
           )}
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-ceva-navy">Select Admin Account</span>
+            <span className="font-label text-label-md text-ceva-navy">Select Admin</span>
             <select
-              value={selectedEmail}
-              onChange={(e) => setSelectedEmail(e.target.value)}
+              value={selectedAdmin}
+              onChange={(e) => setSelectedAdmin(e.target.value)}
               className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface focus:border-ceva-blue focus:ring-2 focus:ring-ceva-blue/20 outline-none"
             >
               {ADMIN_ACCOUNTS.map((acc) => (
-                <option key={acc.email} value={acc.email}>
+                <option key={acc.id} value={acc.id}>
                   {acc.label}
                 </option>
               ))}

@@ -403,7 +403,9 @@ export function DashboardView({
                       <td className="py-3 px-4 font-body text-body-md text-light-on-surface">{b.title}</td>
                       <td className="py-3 px-4">
                         <div className="font-body text-body-md text-light-on-surface">{b.requestor}</div>
-                        <div className="font-body text-body-sm text-light-on-surface-variant">{b.email}</div>
+                        {b.email && (
+                          <div className="font-body text-body-sm text-light-on-surface-variant">{b.email}</div>
+                        )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         {b.status === 'approved' ? (

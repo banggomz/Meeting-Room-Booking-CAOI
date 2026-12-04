@@ -51,9 +51,7 @@
         },
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "Corporate email address of the requestor.",
-          "minLength": 3,
+          "description": "Optional corporate email address of the requestor.",
           "maxLength": 160
         },
         "status": {
@@ -63,7 +61,8 @@
         },
         "updatedBy": {
           "type": "string",
-          "description": "Optional email of the admin who approved or modified the booking.",
+          "description": "Optional name of the admin who approved or modified the booking (Egi, Irma, Gomez).",
+          "enum": ["Egi", "Irma", "Gomez"],
           "minLength": 3,
           "maxLength": 160
         },

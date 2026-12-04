@@ -1,5 +1,4 @@
 import {
-  ADMIN_NOTIFICATION_EMAILS,
   formatDisplayDate,
   formatHour,
   getRoomById,
@@ -56,10 +55,8 @@ export function buildBookingEmailDraft(
       : 'Placeholder Booking (Pending Admin Approval)';
 
   const isCreated = event === 'created';
-  const to = isCreated ? [...ADMIN_NOTIFICATION_EMAILS] : [booking.email].filter(Boolean);
-  const cc = isCreated
-    ? [booking.email].filter(Boolean)
-    : ADMIN_NOTIFICATION_EMAILS.filter((addr) => addr !== booking.email);
+  const to: string[] = [];
+  const cc: string[] = [];
 
   let eventLabel = 'Placeholder Booking Request';
   let subject = `[MEETING ROOM BOOKING CAOI] Placeholder Booking: ${room.name} — ${booking.title}`;
@@ -89,7 +86,7 @@ export function buildBookingEmailDraft(
     `Date: ${dayLabel}`,
     `Time: ${timeRange}`,
     `Agenda: ${booking.title}`,
-    `Requestor: ${booking.requestor} (${booking.email})`,
+    `Requestor: ${booking.requestor}${booking.email ? ` (${booking.email})` : ''}`,
     `Status: ${event === 'deleted' ? 'Cancelled' : statusLabel}`,
     '',
     isCreated
@@ -148,9 +145,9 @@ export async function sendBookingEmailNotification(
         template_id: config.templateId,
         user_id: config.publicKey,
         template_params: {
-          to_email: draft.to.join(', '),
-          cc_email: draft.cc.join(', '),
-          reply_to: event === 'created' ? booking.email : adminEmail ?? ADMIN_NOTIFICATION_EMAILS[0],
+          to_email: '',
+          cc_email: '',
+          reply_to: '',
           subject: draft.subject,
           event_type: draft.eventLabel,
           room_name: draft.roomName,
@@ -158,8 +155,8 @@ export async function sendBookingEmailNotification(
           time_range: draft.timeRange,
           agenda: booking.title,
           requestor_name: booking.requestor,
-          requestor_email: booking.email,
-          admin_email: adminEmail ?? ADMIN_NOTIFICATION_EMAILS.join(', '),
+          requestor_email: booking.email || 'Not provided',
+          admin_email: adminEmail ?? 'Admin',
           status_label: draft.statusLabel,
           message: draft.body,
         },

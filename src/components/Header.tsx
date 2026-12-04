@@ -47,8 +47,7 @@ export function Header({
   }, []);
 
   const adminShortName = currentAdmin
-    ? ADMIN_ACCOUNTS.find((a) => a.email === currentAdmin)?.shortName ??
-      currentAdmin.split('@')[0].toUpperCase()
+    ? ADMIN_ACCOUNTS.find((a) => a.id === currentAdmin)?.shortName ?? currentAdmin
     : null;
 
   return (

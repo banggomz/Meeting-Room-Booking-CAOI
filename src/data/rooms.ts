@@ -106,23 +106,21 @@ export const ADMIN_PASSWORD = 'bo0kink@ceva88**';
 
 export const ADMIN_ACCOUNTS: AdminAccount[] = [
   {
-    email: 'ext.egi.priyalinawati@cevalogistics.com',
-    label: 'Admin 1 — ext.egi.priyalinawati@cevalogistics.com',
-    shortName: 'EGI',
+    id: 'Egi',
+    label: 'Egi',
+    shortName: 'Egi',
   },
   {
-    email: 'ext.irma.yanti@cevalogistics.com',
-    label: 'Admin 2 — ext.irma.yanti@cevalogistics.com',
-    shortName: 'IRMA',
+    id: 'Irma',
+    label: 'Irma',
+    shortName: 'Irma',
   },
   {
-    email: 'paulinus.gomez@cevalogistics.com',
-    label: 'Admin 3 — paulinus.gomez@cevalogistics.com',
-    shortName: 'PAULINUS',
+    id: 'Gomez',
+    label: 'Gomez',
+    shortName: 'Gomez',
   },
 ];
-
-export const ADMIN_NOTIFICATION_EMAILS = ADMIN_ACCOUNTS.map((a) => a.email);
 
 export const DEFAULT_BOOKINGS: Booking[] = [];
 
